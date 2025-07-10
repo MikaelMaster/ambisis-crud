@@ -1,15 +1,18 @@
 import { NextRequest, NextResponse } from 'next/server'
-import { companies, db } from '@/db'
 import { ZodError } from 'zod'
 import { and, eq, ne } from 'drizzle-orm'
-import { HttpStatusCode } from '@/enums/HttpStatusCode'
 import { companySchema } from '@/lib/schemas'
+import { db } from '@/db'
+import { companies } from '@/db/schema/companies'
+import { HttpStatusCode } from 'axios'
 
 export async function GET(
     req: NextRequest,
-    { params }: { params: { id: string } }
+    { params }: { params: Promise<{ id: string }> }
 ) {
-    const id = Number(params.id)
+    const resolvedParams = await params
+
+    const id = Number(resolvedParams.id)
     if (isNaN(id)) {
         return NextResponse.json({ error: 'Invalid ID' }, { status: HttpStatusCode.BadRequest })
     }
@@ -33,9 +36,11 @@ export async function GET(
 
 export async function PUT(
     req: NextRequest,
-    { params }: { params: { id: string } }
+    { params }: { params: Promise<{ id: string }> }
 ) {
-    const id = Number(params.id)
+    const resolvedParams = await params
+
+    const id = Number(resolvedParams.id)
     if (isNaN(id)) {
         return NextResponse.json({ error: 'Invalid ID' }, { status: HttpStatusCode.BadRequest })
     }
@@ -98,9 +103,11 @@ export async function PUT(
 
 export async function DELETE(
     req: NextRequest,
-    { params }: { params: { id: string } }
+    { params }: { params: Promise<{ id: string }> }
 ) {
-    const id = Number(params.id)
+    const resolvedParams = await params
+
+    const id = Number(resolvedParams.id)
     if (isNaN(id)) {
         return NextResponse.json({ error: 'Invalid ID' }, { status: HttpStatusCode.BadRequest })
     }
@@ -111,7 +118,7 @@ export async function DELETE(
             return NextResponse.json({ error: 'Company not found' }, { status: HttpStatusCode.NotFound })
         }
 
-        return NextResponse.json(null, { status: HttpStatusCode.NoContent })
+        return new NextResponse(null, { status: HttpStatusCode.NoContent })
     } catch (error: any) {
         console.error(error)
         return NextResponse.json({ error: 'Internal server error' }, { status: HttpStatusCode.InternalServerError })

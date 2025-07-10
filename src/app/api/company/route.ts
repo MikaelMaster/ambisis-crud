@@ -1,9 +1,10 @@
 import { NextRequest, NextResponse } from 'next/server'
 import { ZodError } from 'zod'
-import { HttpStatusCode } from '@/enums/HttpStatusCode'
 import { companySchema } from '@/lib/schemas'
 import { eq } from 'drizzle-orm'
-import { companies, db } from '@/db'
+import { db } from '@/db'
+import { companies } from '@/db/schema/companies'
+import { HttpStatusCode } from 'axios'
 
 export async function POST(req: NextRequest) {
     try {

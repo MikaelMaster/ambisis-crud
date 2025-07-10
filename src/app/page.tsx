@@ -1,17 +1,11 @@
-import { Metadata } from "next";
+"use server"
 
-export const metadata: Metadata = {
-  title: "Início"
-}
+import HomeContent from "@/components/home/HomeContent"
 
 export default async function Home() {
-  // TODO: Implement the home page logic.
-
   return (
-    <div>
-      <h1>
-        Olá, Ambisis!
-      </h1>
+    <div className="container mx-auto py-16 px-32">
+      <HomeContent />
     </div>
   )
 }

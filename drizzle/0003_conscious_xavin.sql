@@ -1,0 +1,1 @@
+ALTER TABLE `companies` ADD `street` varchar(100) NOT NULL;

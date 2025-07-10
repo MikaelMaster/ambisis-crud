@@ -1,3 +1,5 @@
+"use server"
+
 import type { Metadata } from "next"
 import { Geist, Geist_Mono } from "next/font/google"
 import "./globals.css"
@@ -15,7 +17,7 @@ const geistMono = Geist_Mono({
 export async function generateMetadata(): Promise<Metadata> {
   return {
     title: {
-      default: "Ambisis CRUD",
+      default: "Início | Ambisis CRUD",
       template: "%s | Ambisis CRUD"
     },
     description: "Uma aplicação CRUD simples construída com Next.js e TypeScript para gerenciar empresas e licenças ambientais.",
@@ -28,15 +30,13 @@ export async function generateMetadata(): Promise<Metadata> {
   }
 }
 
-export default async function RootLayout({
-  children
-}: Readonly<{
-  children: React.ReactNode
-}>) {
+export default async function RootLayout({ children }: Readonly<{ children: React.ReactNode }>) {
   return (
     <html lang="pt-BR">
       <body className={`${geistSans.variable} ${geistMono.variable} antialiased`}>
-        {children}
+        <main>
+          {children}
+        </main>
       </body>
     </html>
   )

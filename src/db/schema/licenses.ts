@@ -2,7 +2,7 @@ import { date, int, mysqlTable, varchar } from "drizzle-orm/mysql-core"
 import { companies } from "./companies"
 
 export const licenses = mysqlTable('licenses', {
-    id: int('id').primaryKey(),
+    id: int('id').primaryKey().autoincrement(),
     companyId: int('company_id').references(() => companies.id, {
         onDelete: 'cascade'
     }),

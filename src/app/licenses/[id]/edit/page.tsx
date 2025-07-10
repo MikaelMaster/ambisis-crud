@@ -1,0 +1,40 @@
+import { Metadata } from "next"
+import { LicenseForm } from "@/components/licenses/LicenseForm"
+import { License } from "@/types"
+import { notFound } from "next/navigation"
+import { api } from "@/services/api"
+import { HttpStatusCode } from "axios"
+
+export const metadata: Metadata = {
+    title: "Editar Licença Ambiental"
+}
+
+async function getLicense(id: string): Promise<License | null> {
+    try {
+        const response = await api.get(`/license/${id}`)
+        
+        if (response.status !== HttpStatusCode.Ok) {
+            return null
+        }
+        
+        return response.data
+    } catch (error) {
+        console.error('Error fetching license:', error)
+        return null
+    }
+}
+
+export default async function EditLicensePage({ params }: { params: Promise<{ id: string }> }) {
+    const resolvedParams = await params
+    const license = await getLicense(resolvedParams.id)
+    
+    if (!license) {
+        notFound()
+    }
+
+    return (
+        <div className="container mx-auto py-16 px-32">
+            <LicenseForm license={license} companyId={license.companyId} mode="edit" />
+        </div>
+    )
+}
