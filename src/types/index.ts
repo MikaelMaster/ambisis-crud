@@ -6,6 +6,7 @@ export interface Company {
   cnpj: string
   cep: string
   street: string
+  number: string
   city: string
   state: BrazilState
   district: string

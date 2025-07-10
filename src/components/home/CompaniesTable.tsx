@@ -32,11 +32,12 @@ export function CompaniesTable({ companies }: CompaniesTableProps) {
         <CardTitle>Empresas</CardTitle>
         <Button asChild>
           <Link href="/company/new">
-            <Plus className="h-4 w-4 mr-2" />
+            <Plus size={18} />
             Nova Empresa
           </Link>
         </Button>
       </CardHeader>
+
       <CardContent>
         <Table>
           <TableHeader>
@@ -47,6 +48,7 @@ export function CompaniesTable({ companies }: CompaniesTableProps) {
               <TableHead>Estado</TableHead>
             </TableRow>
           </TableHeader>
+
           <TableBody>
             {companies.map((company) => (
               <TableRow
@@ -62,6 +64,7 @@ export function CompaniesTable({ companies }: CompaniesTableProps) {
             ))}
           </TableBody>
         </Table>
+        
         {companies.length === 0 && (
           <div className="text-center py-8 text-muted-foreground">
             Nenhuma empresa encontrada.

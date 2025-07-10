@@ -18,8 +18,8 @@ async function getCompany(id: string): Promise<Company | null> {
         }
 
         return response.data
-    } catch (error) {
-        console.error('Error fetching company:', error)
+    } catch {
+        // Silent fail for server-side rendering - errors will be handled by notFound()
         return null
     }
 }

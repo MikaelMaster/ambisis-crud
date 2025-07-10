@@ -7,6 +7,7 @@ export const companies = mysqlTable('companies', {
     cnpj: varchar('cnpj', { length: 18 }).notNull().unique(),
     cep: varchar('cep', { length: 9 }).notNull(),
     street: varchar('street', { length: 100 }).notNull(),
+    number: varchar('number', { length: 10 }).notNull(),
     city: varchar('city', { length: 50 }).notNull(),
     state: mysqlEnum('state', BrazilState).notNull(),
     district: varchar('district', { length: 50 }).notNull(),

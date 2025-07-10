@@ -5,8 +5,19 @@ import { notFound } from "next/navigation"
 import { api } from "@/services/api"
 import { HttpStatusCode } from "axios"
 
-export const metadata: Metadata = {
-    title: "Licença Ambiental"
+export async function generateMetadata({ params }: { params: Promise<{ id: string }> }): Promise<Metadata> {
+    const resolvedParams = await params
+    const license = await getLicense(resolvedParams.id)
+    
+    if (!license) {
+        return {
+            title: "Licença não encontrada"
+        }
+    }
+
+    return {
+        title: `Licença ${license.number}`
+    }
 }
 
 async function getLicense(id: string): Promise<License | null> {
@@ -18,8 +29,8 @@ async function getLicense(id: string): Promise<License | null> {
         }
 
         return response.data
-    } catch (error) {
-        console.error('Error fetching license:', error)
+    } catch {
+        // Silent fail for server-side rendering - errors will be handled by notFound()
         return null
     }
 }
@@ -33,8 +44,8 @@ async function getCompany(id: number): Promise<Company | null> {
         }
 
         return response.data
-    } catch (error) {
-        console.error('Error fetching company:', error)
+    } catch {
+        // Silent fail for server-side rendering - errors will be handled by notFound()
         return null
     }
 }

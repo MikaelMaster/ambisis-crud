@@ -1,0 +1,1 @@
+ALTER TABLE `companies` ADD `number` varchar(10) NOT NULL;

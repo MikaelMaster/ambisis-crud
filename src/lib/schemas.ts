@@ -55,6 +55,9 @@ export const companySchema = z.object({
     street: z.string()
         .min(3, 'Street must be at least 3 characters long')
         .max(100, 'Street must not exceed 100 characters'),
+    number: z.string()
+        .min(1, 'Number is required')
+        .max(10, 'Number must not exceed 10 characters'),
     city: z.string()
         .min(3, 'City must be at least 3 characters long')
         .max(50, 'City must not exceed 50 characters'),
@@ -62,7 +65,11 @@ export const companySchema = z.object({
     district: z.string()
         .min(3, 'District must be at least 3 characters long')
         .max(50, 'District must not exceed 50 characters'),
-    complement: z.string().max(50, 'Complement must not exceed 50 characters').optional()
+    complement: z
+        .string()
+        .max(50, 'Complement must not exceed 50 characters')
+        .optional()
+        .nullable()
 })
 
 export const licenseSchema = z.object({

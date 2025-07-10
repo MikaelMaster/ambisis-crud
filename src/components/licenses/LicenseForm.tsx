@@ -18,10 +18,10 @@ import { licenseSchema } from "@/lib/schemas"
 import { License } from "@/types"
 import { useRouter } from "next/navigation"
 import { useState } from "react"
-import { ArrowLeft } from "lucide-react"
+import { ArrowLeft, Loader2 } from "lucide-react"
 import Link from "next/link"
-import { api } from "@/services/api"
-import { HttpStatusCode } from "axios"
+import { toast } from "sonner"
+import { createLicense, updateLicense } from "@/app/actions/license"
 
 type FormData = z.infer<typeof licenseSchema>
 
@@ -49,21 +49,37 @@ export function LicenseForm({ license, companyId, mode }: LicenseFormProps) {
   const onSubmit = async (data: FormData) => {
     setIsSubmitting(true)
     try {
-      const url = mode === "create" ? "/license" : `/license/${license?.id}`
-      const method = mode === "create" ? "POST" : "PUT"
+      // Create FormData object for server action
+      const formData = new FormData()
+      Object.entries(data).forEach(([key, value]) => {
+        formData.append(key, value?.toString() || "")
+      })
 
-      const response = method === "POST" ? await api.post(url, data) : await api.put(url, data)
-
-      if (response.status !== HttpStatusCode.Created && response.status !== HttpStatusCode.Ok) {
-        const error = response.data
-        throw new Error(error.error || "Erro ao salvar licença")
+      let result
+      if (mode === "create") {
+        result = await createLicense(formData)
+      } else {
+        result = await updateLicense(license!.id, formData)
       }
 
-      const result = response.data as License
-      router.push(`/licenses/${result.id}`)
+      if (!result.success) {
+        throw new Error(result.error)
+      }
+
+      toast.success(
+        mode === "create" ? "Licença criada" : "Licença atualizada",
+        {
+          description: mode === "create"
+            ? `A licença "${result.data!.number}" foi criada com sucesso.`
+            : `A licença "${result.data!.number}" foi atualizada com sucesso.`
+        }
+      )
+
+      router.push(`/licenses/${result.data!.id}`)
     } catch (error) {
-      console.error("Erro ao salvar licença:", error)
-      alert(error instanceof Error ? error.message : "Erro ao salvar licença")
+      toast.error("Erro ao salvar licença", {
+        description: error instanceof Error ? error.message : "Ocorreu um erro inesperado ao salvar a licença."
+      })
     } finally {
       setIsSubmitting(false)
     }
@@ -74,7 +90,7 @@ export function LicenseForm({ license, companyId, mode }: LicenseFormProps) {
       <div className="flex items-center gap-4">
         <Button variant="outline" size="sm" asChild>
           <Link href={`/company/${companyId}`}>
-            <ArrowLeft className="h-4 w-4 mr-2" />
+            <ArrowLeft size={18} />
             Voltar
           </Link>
         </Button>
@@ -154,8 +170,8 @@ export function LicenseForm({ license, companyId, mode }: LicenseFormProps) {
                 <Button type="button" variant="outline" asChild>
                   <Link href={`/company/${companyId}`}>Cancelar</Link>
                 </Button>
-                <Button type="submit" disabled={isSubmitting}>
-                  {isSubmitting ? "Salvando..." : mode === "create" ? "Criar" : "Salvar"}
+                <Button type="submit" className="w-20 cursor-pointer" disabled={isSubmitting}>
+                  {isSubmitting ? <Loader2 size={18} className="animate-spin" /> : mode === "create" ? "Criar" : "Salvar"}
                 </Button>
               </div>
             </form>

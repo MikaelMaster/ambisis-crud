@@ -11,12 +11,23 @@ import {
   TableHeader,
   TableRow,
 } from "@/components/ui/table"
-import { ArrowLeft, Edit, Plus, Trash2 } from "lucide-react"
+import {
+  AlertDialog,
+  AlertDialogAction,
+  AlertDialogCancel,
+  AlertDialogContent,
+  AlertDialogDescription,
+  AlertDialogFooter,
+  AlertDialogHeader,
+  AlertDialogTitle,
+  AlertDialogTrigger,
+} from "@/components/ui/alert-dialog"
+import { ArrowLeft, Edit, Loader2, Plus, Trash2 } from "lucide-react"
 import Link from "next/link"
 import { useRouter } from "next/navigation"
 import { useState } from "react"
-import { api } from "@/services/api"
-import { HttpStatusCode } from "axios"
+import { toast } from "sonner"
+import { deleteCompany } from "@/app/actions/company"
 
 interface CompanyDetailsProps {
   company: Company
@@ -28,20 +39,23 @@ export function CompanyDetails({ company, licenses }: CompanyDetailsProps) {
   const [isDeleting, setIsDeleting] = useState(false)
 
   const handleDelete = async () => {
-    if (!confirm("Tem certeza que deseja excluir esta empresa?")) return
-
     setIsDeleting(true)
     try {
-      const response = await api.delete(`/company/${company.id}`)
+      const result = await deleteCompany(company.id)
 
-      if (response.status !== HttpStatusCode.NoContent) {
-        throw new Error("Erro ao excluir empresa")
+      if (!result.success) {
+        throw new Error(result.error)
       }
+
+      toast.success("Empresa excluída", {
+        description: `A empresa ${company.name} foi excluída com sucesso.`
+      })
 
       router.push("/")
     } catch (error) {
-      console.error("Erro ao excluir empresa:", error)
-      alert("Erro ao excluir empresa")
+      toast.error("Erro ao excluir empresa", {
+        description: error instanceof Error ? error.message : "Ocorreu um erro inesperado ao tentar excluir a empresa."
+      })
     } finally {
       setIsDeleting(false)
     }
@@ -57,7 +71,7 @@ export function CompanyDetails({ company, licenses }: CompanyDetailsProps) {
         <div className="flex items-center gap-4">
           <Button variant="outline" size="sm" asChild>
             <Link href="/">
-              <ArrowLeft className="h-4 w-4 mr-2" />
+              <ArrowLeft size={18} />
               Voltar
             </Link>
           </Button>
@@ -66,14 +80,36 @@ export function CompanyDetails({ company, licenses }: CompanyDetailsProps) {
         <div className="flex gap-2">
           <Button variant="outline" asChild>
             <Link href={`/company/${company.id}/edit`}>
-              <Edit className="h-4 w-4 mr-2" />
+              <Edit size={18} />
               Editar
             </Link>
           </Button>
-          <Button variant="destructive" onClick={handleDelete} disabled={isDeleting}>
-            <Trash2 className="h-4 w-4 mr-2" />
-            {isDeleting ? "Excluindo..." : "Excluir"}
-          </Button>
+          <AlertDialog>
+            <AlertDialogTrigger asChild>
+              <Button variant="destructive" className="cursor-pointer" disabled={isDeleting}>
+                {isDeleting ? <Loader2 size={18} className="animate-spin" /> : <Trash2 size={18} />}
+                Excluir
+              </Button>
+            </AlertDialogTrigger>
+            <AlertDialogContent>
+              <AlertDialogHeader>
+                <AlertDialogTitle>Confirmar exclusão</AlertDialogTitle>
+                <AlertDialogDescription>
+                  Tem certeza que deseja excluir a empresa {company.name}? Esta ação não pode ser desfeita e todas as licenças associadas também serão excluídas.
+                </AlertDialogDescription>
+              </AlertDialogHeader>
+              <AlertDialogFooter>
+                <AlertDialogCancel className="cursor-pointer">Cancelar</AlertDialogCancel>
+                <AlertDialogAction
+                  onClick={handleDelete}
+                  className="bg-destructive text-destructive-foreground hover:bg-destructive/90 cursor-pointer"
+                >
+                  {isDeleting ? <Loader2 size={18} className="animate-spin" /> : <Trash2 size={18} />}
+                  Excluir
+                </AlertDialogAction>
+              </AlertDialogFooter>
+            </AlertDialogContent>
+          </AlertDialog>
         </div>
       </div>
 
@@ -126,11 +162,12 @@ export function CompanyDetails({ company, licenses }: CompanyDetailsProps) {
           <CardTitle>Licenças Ambientais</CardTitle>
           <Button asChild>
             <Link href={`/licenses/new?companyId=${company.id}`}>
-              <Plus className="h-4 w-4 mr-2" />
+              <Plus size={18} />
               Nova Licença
             </Link>
           </Button>
         </CardHeader>
+
         <CardContent>
           <Table>
             <TableHeader>
@@ -141,6 +178,7 @@ export function CompanyDetails({ company, licenses }: CompanyDetailsProps) {
                 <TableHead>Data de Vencimento</TableHead>
               </TableRow>
             </TableHeader>
+
             <TableBody>
               {licenses.map((license) => (
                 <TableRow
@@ -160,9 +198,10 @@ export function CompanyDetails({ company, licenses }: CompanyDetailsProps) {
               ))}
             </TableBody>
           </Table>
+
           {licenses.length === 0 && (
             <div className="text-center py-8 text-muted-foreground">
-              Nenhuma licença encontrada
+              Nenhuma licença encontrada.
             </div>
           )}
         </CardContent>

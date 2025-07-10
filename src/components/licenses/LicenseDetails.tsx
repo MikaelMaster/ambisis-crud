@@ -3,12 +3,23 @@
 import { License, Company } from "@/types"
 import { Button } from "@/components/ui/button"
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card"
-import { ArrowLeft, Edit, Trash2 } from "lucide-react"
+import {
+  AlertDialog,
+  AlertDialogAction,
+  AlertDialogCancel,
+  AlertDialogContent,
+  AlertDialogDescription,
+  AlertDialogFooter,
+  AlertDialogHeader,
+  AlertDialogTitle,
+  AlertDialogTrigger,
+} from "@/components/ui/alert-dialog"
+import { ArrowLeft, Edit, Loader2, Trash2 } from "lucide-react"
 import Link from "next/link"
 import { useRouter } from "next/navigation"
 import { useState } from "react"
-import { api } from "@/services/api"
-import { HttpStatusCode } from "axios"
+import { toast } from "sonner"
+import { deleteLicense } from "@/app/actions/license"
 
 interface LicenseDetailsProps {
   license: License
@@ -20,27 +31,30 @@ export function LicenseDetails({ license, company }: LicenseDetailsProps) {
   const [isDeleting, setIsDeleting] = useState(false)
 
   const handleDelete = async () => {
-    if (!confirm("Tem certeza que deseja excluir esta licença?")) return
-
     setIsDeleting(true)
     try {
-      const response = await api.delete(`/license/${license.id}`)
+      const result = await deleteLicense(license.id)
 
-      if (response.status !== HttpStatusCode.NoContent) {
-        throw new Error("Erro ao excluir licença")
+      if (!result.success) {
+        throw new Error(result.error)
       }
+
+      toast.success("Licença excluída", {
+        description: `A licença "${license.number}" foi excluída com sucesso.`
+      })
 
       router.push(`/company/${company.id}`)
     } catch (error) {
-      console.error("Erro ao excluir licença:", error)
-      alert("Erro ao excluir licença")
+      toast.error("Erro ao excluir licença", {
+        description: error instanceof Error ? error.message : "Ocorreu um erro inesperado ao tentar excluir a licença."
+      })
     } finally {
       setIsDeleting(false)
     }
   }
 
   const isExpired = new Date(license.expiresAt) < new Date()
-  const isExpiringSoon = new Date(license.expiresAt) <= new Date(Date.now() + 30 * 24 * 60 * 60 * 1000)
+  const isExpiringSoon = new Date(license.expiresAt) <= new Date(Date.now() + 30 * 24 * 60 * 60 * 1000) // 30 days
 
   return (
     <div className="space-y-6">
@@ -48,23 +62,46 @@ export function LicenseDetails({ license, company }: LicenseDetailsProps) {
         <div className="flex items-center gap-4">
           <Button variant="outline" size="sm" asChild>
             <Link href={`/company/${company.id}`}>
-              <ArrowLeft className="h-4 w-4 mr-2" />
+              <ArrowLeft size={18} />
               Voltar
             </Link>
           </Button>
           <h1 className="text-2xl font-bold">Licença {license.number}</h1>
         </div>
+        
         <div className="flex gap-2">
           <Button variant="outline" asChild>
             <Link href={`/licenses/${license.id}/edit`}>
-              <Edit className="h-4 w-4 mr-2" />
+              <Edit size={18} />
               Editar
             </Link>
           </Button>
-          <Button variant="destructive" onClick={handleDelete} disabled={isDeleting}>
-            <Trash2 className="h-4 w-4 mr-2" />
-            {isDeleting ? "Excluindo..." : "Excluir"}
-          </Button>
+          <AlertDialog>
+            <AlertDialogTrigger asChild>
+              <Button variant="destructive" className="cursor-pointer" disabled={isDeleting}>
+                {isDeleting ? <Loader2 size={18} className="animate-spin" /> : <Trash2 size={18} />}
+                Excluir
+              </Button>
+            </AlertDialogTrigger>
+            <AlertDialogContent>
+              <AlertDialogHeader>
+                <AlertDialogTitle>Confirmar exclusão</AlertDialogTitle>
+                <AlertDialogDescription>
+                  Tem certeza que deseja excluir a licença {license.number}? Esta ação não pode ser desfeita.
+                </AlertDialogDescription>
+              </AlertDialogHeader>
+              <AlertDialogFooter>
+                <AlertDialogCancel className="cursor-pointer">Cancelar</AlertDialogCancel>
+                <AlertDialogAction
+                  onClick={handleDelete}
+                  className="bg-destructive text-destructive-foreground hover:bg-destructive/90 cursor-pointer"
+                >
+                  {isDeleting ? <Loader2 size={18} className="animate-spin" /> : <Trash2 size={18} />}
+                  Excluir
+                </AlertDialogAction>
+              </AlertDialogFooter>
+            </AlertDialogContent>
+          </AlertDialog>
         </div>
       </div>
 
@@ -90,17 +127,23 @@ export function LicenseDetails({ license, company }: LicenseDetailsProps) {
             </div>
             <div>
               <p className="text-sm font-medium text-muted-foreground">Data de Vencimento</p>
-              <div className="flex items-center gap-2">
+              <div className="flex items-center gap-1">
                 <p className="text-lg">
                   {new Date(license.expiresAt).toLocaleDateString("pt-BR")}
                 </p>
+
+                {!isExpired && !isExpiringSoon && (
+                  <span className="px-2 py-1 text-xs bg-green-100 text-green-800 rounded-md">
+                    Válida
+                  </span>
+                )}
                 {isExpired && (
-                  <span className="px-2 py-1 text-xs bg-red-100 text-red-800 rounded-full">
+                  <span className="px-2 py-3 text-xs bg-red-100 text-red-800 rounded-md">
                     Vencida
                   </span>
                 )}
                 {!isExpired && isExpiringSoon && (
-                  <span className="px-2 py-1 text-xs bg-yellow-100 text-yellow-800 rounded-full">
+                  <span className="px-2 py-1 text-xs bg-yellow-100 text-yellow-800 rounded-md">
                     Vence em breve
                   </span>
                 )}

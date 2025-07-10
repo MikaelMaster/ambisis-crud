@@ -3,18 +3,24 @@
 import { api } from "@/services/api"
 import { Company } from "@/types"
 import { CompaniesTable } from "./CompaniesTable"
+import { HttpStatusCode } from "axios"
+import { unstable_noStore } from "next/cache"
 
 async function getCompanies(): Promise<Company[]> {
+    // Ensure this function is not cached.
+    // Yes, it's needed, otherwise sometimes the data is not fresh.
+    unstable_noStore()
+
     try {
         const response = await api.get('/company')
 
-        if (response.status !== 200) {
+        if (response.status !== HttpStatusCode.Ok) {
             throw new Error('Failed to fetch companies')
         }
 
         return response.data
-    } catch (error) {
-        console.error('Error fetching companies:', error)
+    } catch {
+        // Silent fail for server-side rendering - return empty array
         return []
     }
 }

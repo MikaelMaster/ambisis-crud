@@ -28,8 +28,9 @@ import { useRouter } from "next/navigation"
 import { useState } from "react"
 import { ArrowLeft, Loader2 } from "lucide-react"
 import Link from "next/link"
-import { api } from "@/services/api"
-import axios, { HttpStatusCode } from "axios"
+import axios from "axios"
+import { toast } from "sonner"
+import { createCompany, updateCompany } from "@/app/actions/company"
 
 type FormData = z.infer<typeof companySchema>
 
@@ -64,6 +65,7 @@ export function CompanyForm({ company, mode }: CompanyFormProps) {
       cnpj: company?.cnpj || "",
       cep: company?.cep || "",
       street: company?.street || "",
+      number: company?.number || "",
       city: company?.city || "",
       state: company?.state || BrazilState.SP,
       district: company?.district || "",
@@ -123,8 +125,10 @@ export function CompanyForm({ company, mode }: CompanyFormProps) {
           form.setValue('complement', data.complemento)
         }
       }
-    } catch (error) {
-      console.error('Erro ao buscar CEP:', error)
+    } catch {
+      toast.error("Erro ao buscar CEP", {
+        description: "Não foi possível buscar os dados do CEP. Verifique se o CEP está correto."
+      })
     } finally {
       setIsLoadingCep(false)
     }
@@ -133,21 +137,37 @@ export function CompanyForm({ company, mode }: CompanyFormProps) {
   const onSubmit = async (data: FormData) => {
     setIsSubmitting(true)
     try {
-      const url = mode === "create" ? "/company" : `/company/${company?.id}`
-      const method = mode === "create" ? "POST" : "PUT"
+      // Create FormData object for server action
+      const formData = new FormData()
+      Object.entries(data).forEach(([key, value]) => {
+        formData.append(key, value?.toString() || "")
+      })
 
-      const response = method === "POST" ? await api.post(url, data) : await api.put(url, data)
-
-      if (response.status !== HttpStatusCode.Created && response.status !== HttpStatusCode.Ok) {
-        const error = response.data
-        throw new Error(error.error || "Erro ao salvar empresa")
+      let result
+      if (mode === "create") {
+        result = await createCompany(formData)
+      } else {
+        result = await updateCompany(company!.id, formData)
       }
 
-      const result = await response.data
-      router.push(`/company/${result.id}`)
+      if (!result.success) {
+        throw new Error(result.error)
+      }
+
+      toast.success(
+        mode === "create" ? "Empresa criada" : "Empresa atualizada",
+        {
+          description: mode === "create"
+            ? `A empresa ${result.data!.name} foi criada com sucesso.`
+            : `A empresa ${result.data!.name} foi atualizada com sucesso.`
+        }
+      )
+
+      router.push(`/company/${result.data!.id}`)
     } catch (error) {
-      console.error("Erro ao salvar empresa:", error)
-      alert(error instanceof Error ? error.message : "Erro ao salvar empresa")
+      toast.error("Erro ao salvar empresa", {
+        description: error instanceof Error ? error.message : "Ocorreu um erro inesperado ao salvar a empresa."
+      })
     } finally {
       setIsSubmitting(false)
     }
@@ -158,7 +178,7 @@ export function CompanyForm({ company, mode }: CompanyFormProps) {
       <div className="flex items-center gap-4">
         <Button variant="outline" size="sm" asChild>
           <Link href="/">
-            <ArrowLeft className="h-4 w-4 mr-2" />
+            <ArrowLeft size={18} />
             Voltar
           </Link>
         </Button>
@@ -181,9 +201,9 @@ export function CompanyForm({ company, mode }: CompanyFormProps) {
                 name="name"
                 render={({ field }) => (
                   <FormItem>
-                    <FormLabel>Nome</FormLabel>
+                    <FormLabel>Razão Social</FormLabel>
                     <FormControl>
-                      <Input placeholder="Nome da empresa" {...field} />
+                      <Input placeholder="Ex.: Ambisis Tecnologia LTDA" {...field} />
                     </FormControl>
                     <FormMessage />
                   </FormItem>
@@ -212,146 +232,169 @@ export function CompanyForm({ company, mode }: CompanyFormProps) {
                 )}
               />
 
-              <div className="grid grid-cols-2 gap-4">
-                <FormField
-                  control={form.control}
-                  name="cep"
-                  render={({ field }) => (
-                    <FormItem>
-                      <FormLabel>CEP</FormLabel>
-                      <FormControl>
-                        <div className="relative">
-                          <Input
-                            placeholder="00000-000"
-                            {...field}
-                            onChange={(e) => {
-                              const formatted = formatCep(e.target.value)
-                              field.onChange(formatted)
-                              if (formatted.length === 9) {
-                                fetchCepData(formatted)
-                              }
-                            }}
-                            maxLength={9}
-                            disabled={isLoadingCep}
-                          />
-                          {isLoadingCep && (
-                            <Loader2 className="absolute right-3 top-3 h-4 w-4 animate-spin" />
-                          )}
-                        </div>
-                      </FormControl>
-                      <FormMessage />
-                    </FormItem>
-                  )}
-                />
+              <div className="border-t pt-4 mt-6">
+                <h3 className="text-sm font-medium text-muted-foreground mb-4">Endereço</h3>
 
-                <FormField
-                  control={form.control}
-                  name="street"
-                  render={({ field }) => (
-                    <FormItem>
-                      <FormLabel>Rua</FormLabel>
-                      <FormControl>
-                        <Input
-                          placeholder="Logradouro"
-                          {...field}
-                          disabled={isLoadingCep}
-                        />
-                      </FormControl>
-                      <FormMessage />
-                    </FormItem>
-                  )}
-                />
-              </div>
+                <div className="space-y-4">
+                  <div className="grid grid-cols-[1.2fr_0fr_1.5fr_1.5fr] gap-4">
+                    <FormField
+                      control={form.control}
+                      name="cep"
+                      render={({ field }) => (
+                        <FormItem>
+                          <FormLabel>CEP</FormLabel>
+                          <FormControl>
+                            <div className="relative">
+                              <Input
+                                placeholder="00000-000"
+                                {...field}
+                                onChange={(e) => {
+                                  const formatted = formatCep(e.target.value)
+                                  field.onChange(formatted)
+                                  if (formatted.length === 9) {
+                                    fetchCepData(formatted)
+                                  }
+                                }}
+                                maxLength={9}
+                                disabled={isLoadingCep}
+                              />
+                              {isLoadingCep && (
+                                <Loader2 className="absolute right-3 top-3 h-4 w-4 animate-spin" />
+                              )}
+                            </div>
+                          </FormControl>
+                          <FormMessage />
+                        </FormItem>
+                      )}
+                    />
 
-              <div className="grid grid-cols-2 gap-4">
-                <FormField
-                  control={form.control}
-                  name="city"
-                  render={({ field }) => (
-                    <FormItem>
-                      <FormLabel>Cidade</FormLabel>
-                      <FormControl>
-                        <Input
-                          placeholder="Cidade"
-                          {...field}
-                          disabled={isLoadingCep}
-                        />
-                      </FormControl>
-                      <FormMessage />
-                    </FormItem>
-                  )}
-                />
+                    <FormField
+                      control={form.control}
+                      name="state"
+                      render={({ field }) => (
+                        <FormItem>
+                          <FormLabel>Estado</FormLabel>
+                          <Select onValueChange={field.onChange} value={field.value} disabled={isLoadingCep}>
+                            <FormControl>
+                              <SelectTrigger>
+                                <SelectValue placeholder="Selecione o estado" />
+                              </SelectTrigger>
+                            </FormControl>
+                            <SelectContent>
+                              {Object.values(BrazilState).map((state) => (
+                                <SelectItem key={state} value={state}>
+                                  {state}
+                                </SelectItem>
+                              ))}
+                            </SelectContent>
+                          </Select>
+                          <FormMessage />
+                        </FormItem>
+                      )}
+                    />
 
-                <FormField
-                  control={form.control}
-                  name="district"
-                  render={({ field }) => (
-                    <FormItem>
-                      <FormLabel>Bairro</FormLabel>
-                      <FormControl>
-                        <Input
-                          placeholder="Bairro"
-                          {...field}
-                          disabled={isLoadingCep}
-                        />
-                      </FormControl>
-                      <FormMessage />
-                    </FormItem>
-                  )}
-                />
-              </div>
+                    <FormField
+                      control={form.control}
+                      name="city"
+                      render={({ field }) => (
+                        <FormItem>
+                          <FormLabel>Cidade</FormLabel>
+                          <FormControl>
+                            <Input
+                              placeholder="Ex.: Blumenau"
+                              {...field}
+                              disabled={isLoadingCep}
+                            />
+                          </FormControl>
+                          <FormMessage />
+                        </FormItem>
+                      )}
+                    />
 
-              <div className="grid grid-cols-2 gap-4">
-                <FormField
-                  control={form.control}
-                  name="state"
-                  render={({ field }) => (
-                    <FormItem>
-                      <FormLabel>Estado</FormLabel>
-                      <Select onValueChange={field.onChange} value={field.value} disabled={isLoadingCep}>
-                        <FormControl>
-                          <SelectTrigger>
-                            <SelectValue placeholder="Selecione o estado" />
-                          </SelectTrigger>
-                        </FormControl>
-                        <SelectContent>
-                          {Object.values(BrazilState).map((state) => (
-                            <SelectItem key={state} value={state}>
-                              {state}
-                            </SelectItem>
-                          ))}
-                        </SelectContent>
-                      </Select>
-                      <FormMessage />
-                    </FormItem>
-                  )}
-                />
+                    <FormField
+                      control={form.control}
+                      name="district"
+                      render={({ field }) => (
+                        <FormItem>
+                          <FormLabel>Bairro</FormLabel>
+                          <FormControl>
+                            <Input
+                              placeholder="Ex.: Centro"
+                              {...field}
+                              disabled={isLoadingCep}
+                            />
+                          </FormControl>
+                          <FormMessage />
+                        </FormItem>
+                      )}
+                    />
+                  </div>
 
-                <FormField
-                  control={form.control}
-                  name="complement"
-                  render={({ field }) => (
-                    <FormItem>
-                      <FormLabel>Complemento</FormLabel>
-                      <FormControl>
-                        <Input
-                          placeholder="Complemento (opcional)"
-                          {...field}
-                          disabled={isLoadingCep}
-                        />
-                      </FormControl>
-                      <FormMessage />
-                    </FormItem>
-                  )}
-                />
+                  <div className="grid grid-cols-3 gap-4">
+                    <FormField
+                      control={form.control}
+                      name="street"
+                      render={({ field }) => (
+                        <FormItem>
+                          <FormLabel>Rua</FormLabel>
+                          <FormControl>
+                            <Input
+                              placeholder="Ex.: XV de Novembro"
+                              {...field}
+                              disabled={isLoadingCep}
+                            />
+                          </FormControl>
+                          <FormMessage />
+                        </FormItem>
+                      )}
+                    />
+
+                    <FormField
+                      control={form.control}
+                      name="number"
+                      render={({ field }) => (
+                        <FormItem>
+                          <FormLabel>Número</FormLabel>
+                          <FormControl>
+                            <Input
+                              placeholder="123"
+                              {...field}
+                              disabled={isLoadingCep}
+                            />
+                          </FormControl>
+                          <FormMessage />
+                        </FormItem>
+                      )}
+                    />
+
+                    <FormField
+                      control={form.control}
+                      name="complement"
+                      render={({ field }) => (
+                        <FormItem>
+                          <FormLabel>Complemento (opcional)</FormLabel>
+                          <FormControl>
+                            <Input
+                              placeholder="Ex.: Sala 101, Bloco B"
+                              {...field}
+                              value={field.value ?? ""}
+                              disabled={isLoadingCep}
+                            />
+                          </FormControl>
+                          <FormMessage />
+                        </FormItem>
+                      )}
+                    />
+                  </div>
+                </div>
               </div>
 
               <div className="flex justify-end gap-2">
                 <Button type="button" variant="outline" asChild>
                   <Link href="/">Cancelar</Link>
                 </Button>
-                <Button type="submit" disabled={isSubmitting}>
-                  {isSubmitting ? "Salvando..." : mode === "create" ? "Criar" : "Salvar"}
+                <Button type="submit" className="w-20 cursor-pointer" disabled={isSubmitting}>
+                  {isSubmitting ? <Loader2 size={18} className="animate-spin" /> : mode === "create" ? "Criar" : "Salvar"}
                 </Button>
               </div>
             </form>

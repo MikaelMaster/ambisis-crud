@@ -18,8 +18,8 @@ async function getLicense(id: string): Promise<License | null> {
         }
         
         return response.data
-    } catch (error) {
-        console.error('Error fetching license:', error)
+    } catch {
+        // Silent fail for server-side rendering - errors will be handled by notFound()
         return null
     }
 }
