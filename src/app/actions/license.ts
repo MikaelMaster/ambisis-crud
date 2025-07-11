@@ -5,7 +5,7 @@ import { db } from "@/db"
 import { licenses } from "@/db/schema/licenses"
 import { companies } from "@/db/schema/companies"
 import { licenseSchema } from "@/lib/schemas"
-import { eq } from "drizzle-orm"
+import { and, eq } from "drizzle-orm"
 import { ZodError } from "zod"
 
 export async function createLicense(formData: FormData) {
@@ -29,9 +29,21 @@ export async function createLicense(formData: FormData) {
         .from(companies)
         .where(eq(companies.id, validatedData.companyId))
         .limit(1)
-
       if (company.length === 0) {
         throw new Error("Empresa não encontrada.")
+      }
+
+      // Checks if there's a license with the same number for the company
+      const existingLicense = await tx
+        .select({ id: licenses.id })
+        .from(licenses)
+        .where(and(
+          eq(licenses.companyId, validatedData.companyId),
+          eq(licenses.number, validatedData.number)
+        ))
+        .limit(1)
+      if (existingLicense.length > 0) {
+        throw new Error("Já existe uma licença com este número para esta empresa.")
       }
 
       // Convert date strings to Date objects
@@ -98,9 +110,22 @@ export async function updateLicense(id: number, formData: FormData) {
         .from(licenses)
         .where(eq(licenses.id, id))
         .limit(1)
-
       if (existing.length === 0) {
         throw new Error("Licença não encontrada.")
+      }
+
+      // Checks if there's a license with the same number for the company
+      const existingLicense = await tx
+        .select({ id: licenses.id })
+        .from(licenses)
+        .where(and(
+          eq(licenses.companyId, validatedData.companyId),
+          eq(licenses.number, validatedData.number),
+          eq(licenses.id, id) // Exclude current license from check
+        ))
+        .limit(1)
+      if (existingLicense.length > 0) {
+        throw new Error("Já existe uma licença com este número para esta empresa.")
       }
 
       // Convert date strings to Date objects

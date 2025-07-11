@@ -22,7 +22,7 @@ import {
   AlertDialogTitle,
   AlertDialogTrigger,
 } from "@/components/ui/alert-dialog"
-import { ArrowLeft, Edit, Loader2, Plus, Trash2 } from "lucide-react"
+import { ArrowLeft, Edit, Loader2, PlusCircle, Trash2 } from "lucide-react"
 import Link from "next/link"
 import { useRouter } from "next/navigation"
 import { useState } from "react"
@@ -48,7 +48,7 @@ export function CompanyDetails({ company, licenses }: CompanyDetailsProps) {
       }
 
       toast.success("Empresa excluída", {
-        description: `A empresa ${company.name} foi excluída com sucesso.`
+        description: `A empresa "${company.name}" foi excluída com sucesso.`
       })
 
       router.push("/")
@@ -95,7 +95,7 @@ export function CompanyDetails({ company, licenses }: CompanyDetailsProps) {
               <AlertDialogHeader>
                 <AlertDialogTitle>Confirmar exclusão</AlertDialogTitle>
                 <AlertDialogDescription>
-                  Tem certeza que deseja excluir a empresa {company.name}? Esta ação não pode ser desfeita e todas as licenças associadas também serão excluídas.
+                  {`Tem certeza que deseja excluir a empresa "${company.name}"? Esta ação não pode ser desfeita e todas as licenças associadas também serão excluídas.`}
                 </AlertDialogDescription>
               </AlertDialogHeader>
               <AlertDialogFooter>
@@ -127,32 +127,45 @@ export function CompanyDetails({ company, licenses }: CompanyDetailsProps) {
               <p className="text-sm font-medium text-muted-foreground">CNPJ</p>
               <p className="text-lg">{company.cnpj}</p>
             </div>
+          </div>
+        </CardContent>
+      </Card>
+
+      <Card>
+        <CardHeader>
+          <CardTitle>Endereço</CardTitle>
+        </CardHeader>
+        <CardContent>
+          <div className="grid grid-cols-4 gap-4">
             <div>
               <p className="text-sm font-medium text-muted-foreground">CEP</p>
               <p className="text-lg">{company.cep}</p>
-            </div>
-            <div>
-              <p className="text-sm font-medium text-muted-foreground">Rua</p>
-              <p className="text-lg">{company.street}</p>
-            </div>
-            <div>
-              <p className="text-sm font-medium text-muted-foreground">Cidade</p>
-              <p className="text-lg">{company.city}</p>
             </div>
             <div>
               <p className="text-sm font-medium text-muted-foreground">Estado</p>
               <p className="text-lg">{company.state}</p>
             </div>
             <div>
+              <p className="text-sm font-medium text-muted-foreground">Cidade</p>
+              <p className="text-lg">{company.city}</p>
+            </div>
+            <div>
               <p className="text-sm font-medium text-muted-foreground">Bairro</p>
               <p className="text-lg">{company.district}</p>
             </div>
-            {company.complement && (
-              <div>
-                <p className="text-sm font-medium text-muted-foreground">Complemento</p>
-                <p className="text-lg">{company.complement}</p>
-              </div>
-            )}
+
+            <div>
+              <p className="text-sm font-medium text-muted-foreground">Rua</p>
+              <p className="text-lg">{company.street}</p>
+            </div>
+            <div>
+              <p className="text-sm font-medium text-muted-foreground">Número</p>
+              <p className="text-lg">{company.number}</p>
+            </div>
+            <div>
+              <p className="text-sm font-medium text-muted-foreground">Complemento</p>
+              <p className="text-lg">{company.complement ?? "N/A"}</p>
+            </div>
           </div>
         </CardContent>
       </Card>
@@ -162,7 +175,7 @@ export function CompanyDetails({ company, licenses }: CompanyDetailsProps) {
           <CardTitle>Licenças Ambientais</CardTitle>
           <Button asChild>
             <Link href={`/licenses/new?companyId=${company.id}`}>
-              <Plus size={18} />
+              <PlusCircle size={18} />
               Nova Licença
             </Link>
           </Button>

@@ -158,8 +158,8 @@ export function CompanyForm({ company, mode }: CompanyFormProps) {
         mode === "create" ? "Empresa criada" : "Empresa atualizada",
         {
           description: mode === "create"
-            ? `A empresa ${result.data!.name} foi criada com sucesso.`
-            : `A empresa ${result.data!.name} foi atualizada com sucesso.`
+            ? `A empresa "${result.data!.name}" foi criada com sucesso.`
+            : `A empresa "${result.data!.name}" foi atualizada com sucesso.`
         }
       )
 
@@ -177,7 +177,7 @@ export function CompanyForm({ company, mode }: CompanyFormProps) {
     <div className="space-y-6">
       <div className="flex items-center gap-4">
         <Button variant="outline" size="sm" asChild>
-          <Link href="/">
+          <Link href={company ? `/company/${company.id}` : "/"}>
             <ArrowLeft size={18} />
             Voltar
           </Link>
@@ -391,7 +391,7 @@ export function CompanyForm({ company, mode }: CompanyFormProps) {
 
               <div className="flex justify-end gap-2">
                 <Button type="button" variant="outline" asChild>
-                  <Link href="/">Cancelar</Link>
+                  <Link href={company ? `/company/${company.id}` : "/"}>Cancelar</Link>
                 </Button>
                 <Button type="submit" className="w-20 cursor-pointer" disabled={isSubmitting}>
                   {isSubmitting ? <Loader2 size={18} className="animate-spin" /> : mode === "create" ? "Criar" : "Salvar"}

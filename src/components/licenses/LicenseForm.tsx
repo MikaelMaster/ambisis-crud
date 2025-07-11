@@ -22,6 +22,8 @@ import { ArrowLeft, Loader2 } from "lucide-react"
 import Link from "next/link"
 import { toast } from "sonner"
 import { createLicense, updateLicense } from "@/app/actions/license"
+import { format, parse } from "date-fns"
+import { DatePicker } from "@/components/ui/date-picker"
 
 type FormData = z.infer<typeof licenseSchema>
 
@@ -45,6 +47,21 @@ export function LicenseForm({ license, companyId, mode }: LicenseFormProps) {
       expiresAt: license?.expiresAt || "",
     },
   })
+
+  // Helper functions to convert between string and Date
+  const parseDate = (dateString: string): Date | undefined => {
+    if (!dateString) return undefined
+    try {
+      return parse(dateString, "yyyy-MM-dd", new Date())
+    } catch {
+      return undefined
+    }
+  }
+
+  const formatDateForSubmission = (date: Date | undefined): string => {
+    if (!date) return ""
+    return format(date, "yyyy-MM-dd")
+  }
 
   const onSubmit = async (data: FormData) => {
     setIsSubmitting(true)
@@ -89,7 +106,7 @@ export function LicenseForm({ license, companyId, mode }: LicenseFormProps) {
     <div className="space-y-6">
       <div className="flex items-center gap-4">
         <Button variant="outline" size="sm" asChild>
-          <Link href={`/company/${companyId}`}>
+          <Link href={license ? `/licenses/${license.id}` : `/company/${companyId}`}>
             <ArrowLeft size={18} />
             Voltar
           </Link>
@@ -107,34 +124,37 @@ export function LicenseForm({ license, companyId, mode }: LicenseFormProps) {
         </CardHeader>
         <CardContent>
           <Form {...form}>
-            <form onSubmit={form.handleSubmit(onSubmit)} className="space-y-4">
-              <FormField
-                control={form.control}
-                name="number"
-                render={({ field }) => (
-                  <FormItem>
-                    <FormLabel>Número da Licença</FormLabel>
-                    <FormControl>
-                      <Input placeholder="Número da licença" {...field} />
-                    </FormControl>
-                    <FormMessage />
-                  </FormItem>
-                )}
-              />
+            <form onSubmit={form.handleSubmit(onSubmit)} className="space-y-8">
+              <div className="grid grid-cols-2 gap-4">
 
-              <FormField
-                control={form.control}
-                name="agency"
-                render={({ field }) => (
-                  <FormItem>
-                    <FormLabel>Órgão Emissor</FormLabel>
-                    <FormControl>
-                      <Input placeholder="Órgão emissor" {...field} />
-                    </FormControl>
-                    <FormMessage />
-                  </FormItem>
-                )}
-              />
+                <FormField
+                  control={form.control}
+                  name="number"
+                  render={({ field }) => (
+                    <FormItem>
+                      <FormLabel>Número da Licença</FormLabel>
+                      <FormControl>
+                        <Input placeholder="Número da licença" {...field} />
+                      </FormControl>
+                      <FormMessage />
+                    </FormItem>
+                  )}
+                />
+
+                <FormField
+                  control={form.control}
+                  name="agency"
+                  render={({ field }) => (
+                    <FormItem>
+                      <FormLabel>Órgão Emissor</FormLabel>
+                      <FormControl>
+                        <Input placeholder="Órgão emissor" {...field} />
+                      </FormControl>
+                      <FormMessage />
+                    </FormItem>
+                  )}
+                />
+              </div>
 
               <div className="grid grid-cols-2 gap-4">
                 <FormField
@@ -144,7 +164,13 @@ export function LicenseForm({ license, companyId, mode }: LicenseFormProps) {
                     <FormItem>
                       <FormLabel>Data de Emissão</FormLabel>
                       <FormControl>
-                        <Input type="date" {...field} />
+                        <DatePicker
+                          date={parseDate(field.value)}
+                          onDateChange={(date: Date | undefined) => {
+                            field.onChange(formatDateForSubmission(date))
+                          }}
+                          placeholder="Selecione a data de emissão"
+                        />
                       </FormControl>
                       <FormMessage />
                     </FormItem>
@@ -158,7 +184,13 @@ export function LicenseForm({ license, companyId, mode }: LicenseFormProps) {
                     <FormItem>
                       <FormLabel>Data de Vencimento</FormLabel>
                       <FormControl>
-                        <Input type="date" {...field} />
+                        <DatePicker
+                          date={parseDate(field.value)}
+                          onDateChange={(date: Date | undefined) => {
+                            field.onChange(formatDateForSubmission(date))
+                          }}
+                          placeholder="Selecione a data de vencimento"
+                        />
                       </FormControl>
                       <FormMessage />
                     </FormItem>
@@ -168,7 +200,7 @@ export function LicenseForm({ license, companyId, mode }: LicenseFormProps) {
 
               <div className="flex justify-end gap-2">
                 <Button type="button" variant="outline" asChild>
-                  <Link href={`/company/${companyId}`}>Cancelar</Link>
+                  <Link href={license ? `/licenses/${license.id}` : `/company/${companyId}`}>Cancelar</Link>
                 </Button>
                 <Button type="submit" className="w-20 cursor-pointer" disabled={isSubmitting}>
                   {isSubmitting ? <Loader2 size={18} className="animate-spin" /> : mode === "create" ? "Criar" : "Salvar"}

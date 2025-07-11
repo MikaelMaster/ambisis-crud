@@ -87,7 +87,7 @@ export function LicenseDetails({ license, company }: LicenseDetailsProps) {
               <AlertDialogHeader>
                 <AlertDialogTitle>Confirmar exclusão</AlertDialogTitle>
                 <AlertDialogDescription>
-                  Tem certeza que deseja excluir a licença {license.number}? Esta ação não pode ser desfeita.
+                  {`Tem certeza que deseja excluir a licença "${license.number}"? Esta ação não pode ser desfeita.`}
                 </AlertDialogDescription>
               </AlertDialogHeader>
               <AlertDialogFooter>

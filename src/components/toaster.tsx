@@ -10,6 +10,7 @@ export function Toaster() {
     <Sonner
       position="bottom-right"
       theme={theme as "light" | "dark" | "system" | undefined}
+      duration={1000 * 5} // 5 seconds
     />
   )
 }

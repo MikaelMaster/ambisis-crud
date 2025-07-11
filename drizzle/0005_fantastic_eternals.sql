@@ -1,0 +1,1 @@
+ALTER TABLE `licenses` ADD CONSTRAINT `company_license_number_idx` UNIQUE(`company_id`,`number`);

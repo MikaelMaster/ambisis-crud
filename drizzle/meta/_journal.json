@@ -36,6 +36,13 @@
       "when": 1752176496820,
       "tag": "0004_mature_siren",
       "breakpoints": true
+    },
+    {
+      "idx": 5,
+      "version": "5",
+      "when": 1752201738352,
+      "tag": "0005_fantastic_eternals",
+      "breakpoints": true
     }
   ]
 }

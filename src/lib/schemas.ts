@@ -1,18 +1,18 @@
 import z from "zod"
 import { BrazilState } from "../enums/BrazilState"
 
-// Função para validar CNPJ
+// Simple function to validate a Brazilian CNPJ.
 const validateCNPJ = (cnpj: string): boolean => {
-    // Remove formatação
+    // Removes the formatting characters.
     const cleanCNPJ = cnpj.replace(/[^\d]/g, '')
 
-    // Verifica se tem 14 dígitos
+    // Verifies if the CNPJ has 14 digits.
     if (cleanCNPJ.length !== 14) return false
 
-    // Verifica se todos os dígitos são iguais
+    // Checks if the CNPJ is a sequence of the same digit (e.g., 11111111111111).
     if (/^(\d)\1+$/.test(cleanCNPJ)) return false
 
-    // Validação do primeiro dígito verificador
+    // First verification digit validation.
     let sum = 0
     let weight = 5
 
@@ -26,7 +26,7 @@ const validateCNPJ = (cnpj: string): boolean => {
 
     if (parseInt(cleanCNPJ[12]) !== firstDigit) return false
 
-    // Validação do segundo dígito verificador
+    // Second verification digit validation.
     sum = 0
     weight = 6
 
@@ -41,45 +41,47 @@ const validateCNPJ = (cnpj: string): boolean => {
     return parseInt(cleanCNPJ[13]) === secondDigit
 }
 
+// Schema for validating a company.
 export const companySchema = z.object({
     name: z.string()
-        .min(3, 'Name must be at least 3 characters long')
-        .max(100, 'Name must not exceed 100 characters'),
+        .min(3, 'O nome deve ter pelo menos 3 caracteres.')
+        .max(100, 'O nome não deve exceder 100 caracteres.'),
     cnpj: z.string()
-        .length(18, 'CNPJ must be exactly 18 characters long')
-        .regex(/^\d{2}\.\d{3}\.\d{3}\/\d{4}-\d{2}$/, 'CNPJ must be in the format XX.XXX.XXX/XXXX-XX')
-        .refine(validateCNPJ, 'Invalid CNPJ'),
+        .length(18, 'O CNPJ deve ter exatamente 18 caracteres.')
+        .regex(/^\d{2}\.\d{3}\.\d{3}\/\d{4}-\d{2}$/, 'O CNPJ deve estar no formato XX.XXX.XXX/XXXX-XX.')
+        .refine(validateCNPJ, 'CNPJ inválido.'),
     cep: z.string()
-        .length(9, 'CEP must be exactly 9 characters long')
-        .regex(/^\d{5}-\d{3}$/, 'CEP must be in the format XXXXX-XXX'),
+        .length(9, 'O CEP deve ter exatamente 9 caracteres.')
+        .regex(/^\d{5}-\d{3}$/, 'O CEP deve estar no formato XXXXX-XXX.'),
     street: z.string()
-        .min(3, 'Street must be at least 3 characters long')
-        .max(100, 'Street must not exceed 100 characters'),
+        .min(3, 'A rua deve ter pelo menos 3 caracteres.')
+        .max(100, 'A rua não deve exceder 100 caracteres.'),
     number: z.string()
-        .min(1, 'Number is required')
-        .max(10, 'Number must not exceed 10 characters'),
+        .min(1, 'O número é obrigatório.')
+        .max(10, 'O número não deve exceder 10 caracteres.'),
     city: z.string()
-        .min(3, 'City must be at least 3 characters long')
-        .max(50, 'City must not exceed 50 characters'),
+        .min(3, 'A cidade deve ter pelo menos 3 caracteres.')
+        .max(50, 'A cidade não deve exceder 50 caracteres.'),
     state: z.enum(BrazilState),
     district: z.string()
-        .min(3, 'District must be at least 3 characters long')
-        .max(50, 'District must not exceed 50 characters'),
+        .min(3, 'O bairro deve ter pelo menos 3 caracteres.')
+        .max(50, 'O bairro não deve exceder 50 caracteres.'),
     complement: z
         .string()
-        .max(50, 'Complement must not exceed 50 characters')
+        .max(50, 'O complemento não deve exceder 50 caracteres.')
         .optional()
         .nullable()
 })
 
+// Schema for validating a license.
 export const licenseSchema = z.object({
-    companyId: z.number().int().positive('Company ID must be a positive integer'),
+    companyId: z.number().int().positive('O ID da empresa deve ser um número inteiro positivo.'),
     number: z.string()
-        .min(1, 'License number is required')
-        .max(50, 'License number must not exceed 50 characters'),
+        .min(1, 'O número da licença é obrigatório.')
+        .max(50, 'O número da licença não deve exceder 50 caracteres.'),
     agency: z.string()
-        .min(3, 'Agency must be at least 3 characters long')
-        .max(255, 'Agency must not exceed 255 characters'),
-    issuedAt: z.string().regex(/^\d{4}-\d{2}-\d{2}$/, 'Issued date must be in YYYY-MM-DD format'),
-    expiresAt: z.string().regex(/^\d{4}-\d{2}-\d{2}$/, 'Expiration date must be in YYYY-MM-DD format')
+        .min(3, 'O órgão deve ter pelo menos 3 caracteres.')
+        .max(255, 'O órgão não deve exceder 255 caracteres.'),
+    issuedAt: z.string().regex(/^\d{4}-\d{2}-\d{2}$/, 'A data de emissão deve estar no formato AAAA-MM-DD.'),
+    expiresAt: z.string().regex(/^\d{4}-\d{2}-\d{2}$/, 'A data de expiração deve estar no formato AAAA-MM-DD.')
 })

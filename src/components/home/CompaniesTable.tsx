@@ -11,7 +11,7 @@ import {
   TableHeader,
   TableRow,
 } from "@/components/ui/table"
-import { Plus } from "lucide-react"
+import { PlusCircle } from "lucide-react"
 import Link from "next/link"
 import { useRouter } from "next/navigation"
 
@@ -32,7 +32,7 @@ export function CompaniesTable({ companies }: CompaniesTableProps) {
         <CardTitle>Empresas</CardTitle>
         <Button asChild>
           <Link href="/company/new">
-            <Plus size={18} />
+            <PlusCircle size={18} />
             Nova Empresa
           </Link>
         </Button>
