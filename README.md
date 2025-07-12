@@ -1,36 +1,158 @@
-This is a [Next.js](https://nextjs.org) project bootstrapped with [`create-next-app`](https://nextjs.org/docs/app/api-reference/cli/create-next-app).
+# 🌿 Ambisis CRUD
 
-## Getting Started
+Sistema de Gestão Ambiental desenvolvido para gerenciar empresas e suas licenças ambientais. Aplicação construída com as mais modernas tecnologias do ecossistema React/Next.js, oferecendo uma experiência fluida e responsiva em todos os dispositivos.
 
-First, run the development server:
+Observação: Não inclui sistema de login porque não foi solicitado no documento de instruções, mas em uma aplicação real, claro que seria necessário. Poderia ser feito usando SSO também para ficar mais simples o acesso.
 
+## 🚀 Tecnologias e Bibliotecas
+
+### Core
+- **[Next.js 15.3.5](https://nextjs.org/)**
+- **[React 19](https://react.dev/)**
+- **[TypeScript 5](https://www.typescriptlang.org/)**
+- **[TailwindCSS 4](https://tailwindcss.com/)**
+
+### Database & ORM
+- **[Drizzle ORM](https://orm.drizzle.team/)** - ORM TypeScript-first
+- **[MySQL 2](https://github.com/sidorares/node-mysql2)** - Driver MySQL para Node.js
+- **[Drizzle Kit](https://orm.drizzle.team/kit-docs/overview)** - CLI para migrações
+
+### UI & Styling
+- **[Shadcn UI](https://ui.shadcn.com/)** - Alguns componentes pré-prontos e estilizados
+- **[Lucide React](https://lucide.dev/)** - Ícones modernos
+- **[next-themes](https://github.com/pacocoursey/next-themes)** - Sistema de temas claro/escuro
+
+### Forms & Validation
+- **[React Hook Form](https://react-hook-form.com/)** - Formulários performáticos
+- **[Zod](https://zod.dev/)** - Validação de schema TypeScript-first
+- **[Hookform Resolvers](https://github.com/react-hook-form/resolvers)** - Integração RHF + Zod
+
+## 📱 Páginas e Funcionalidades
+
+### 🏢 Gestão de Empresas
+- **`/`** - Dashboard inicial com listagem de empresas
+- **`/company/new`** - Cadastro de nova empresa
+- **`/company/[id]`** - Visualização detalhada da empresa e suas licenças
+- **`/company/[id]/edit`** - Edição de dados da empresa
+
+### 📄 Gestão de Licenças Ambientais
+- **`/licenses/new?companyId=[id]`** - Cadastro de nova licença para empresa
+- **`/licenses/[id]`** - Visualização detalhada da licença
+- **`/licenses/[id]/edit`** - Edição de dados da licença
+
+### 🎨 Recursos de Interface
+- **Design System** completo com componentes reutilizáveis
+- **Tema Claro/Escuro** com persistência de preferência
+- **Layout 100% Responsivo** otimizado para mobile, tablet e desktop
+- **Feedback Visual** com toasts de confirmação e erro
+- **Formulários Inteligentes** com validação em tempo real
+
+## 📱 Responsividade Mobile
+
+O projeto foi desenvolvido com **mobile-first approach**, garantindo uma experiência otimizada em todos os dispositivos:
+
+- **Breakpoints Tailwind**: sm (640px), md (768px), lg (1024px), xl (1280px)
+- **Navegação adaptativa** com diferentes layouts para mobile e desktop
+- **Tabelas responsivas** que se transformam em cards em telas menores
+- **Formulários otimizados** para touch devices
+
+## 🛠️ Instalação e Execução
+
+### Pré-requisitos
+- **Node.js 18+** ([Download](https://nodejs.org/))
+- **MySQL 8+** ([Download](https://dev.mysql.com/downloads/))
+- **Git** ([Download](https://git-scm.com/))
+
+### 1. Clone o repositório
 ```bash
-npm run dev
-# or
-yarn dev
-# or
-pnpm dev
-# or
-bun dev
+git clone https://github.com/MikaelMaster/ambisis-crud.git
+cd ambisis-crud
 ```
 
-Open [http://localhost:3000](http://localhost:3000) with your browser to see the result.
+### 2. Instale as dependências
+```bash
+npm install
+```
 
-You can start editing the page by modifying `app/page.tsx`. The page auto-updates as you edit the file.
+### 3. Configure o banco de dados MySQL
 
-This project uses [`next/font`](https://nextjs.org/docs/app/building-your-application/optimizing/fonts) to automatically optimize and load [Geist](https://vercel.com/font), a new font family for Vercel.
+#### Opção A: Usando as configurações padrão
+Certifique-se de que seu MySQL está rodando na porta 3306 com:
+- **Host**: 127.0.0.1
+- **Port**: 3306  
+- **User**: root
+- **Password**: 12345
+- **Database**: ambisis
 
-## Learn More
+#### Opção B: Configurações personalizadas
+1. Crie um arquivo `.env.local` na raiz do projeto:
+```env
+DB_URL="mysql://usuario:senha@localhost:3306/ambisis"
+DB_CONNECTION_LIMIT=10
+DB_MAX_IDLE=10
+```
 
-To learn more about Next.js, take a look at the following resources:
+2. Atualize o arquivo `drizzle.config.ts` com suas credenciais:
+```typescript
+export default {
+    // ... outras configurações
+    dbCredentials: {
+        host: "seu-host",
+        port: sua-porta,
+        user: "seu-usuario", 
+        password: "sua-senha",
+        database: "ambisis"
+    }
+} satisfies Config
+```
 
-- [Next.js Documentation](https://nextjs.org/docs) - learn about Next.js features and API.
-- [Learn Next.js](https://nextjs.org/learn) - an interactive Next.js tutorial.
+### 4. Execute as migrações do banco
+```bash
+# Gerar migrações (se necessário)
+npm run db:generate
 
-You can check out [the Next.js GitHub repository](https://github.com/vercel/next.js) - your feedback and contributions are welcome!
+# Aplicar migrações
+npm run db:migrate
 
-## Deploy on Vercel
+# Ou push direto para desenvolvimento
+npm run db:push
+```
 
-The easiest way to deploy your Next.js app is to use the [Vercel Platform](https://vercel.com/new?utm_medium=default-template&filter=next.js&utm_source=create-next-app&utm_campaign=create-next-app-readme) from the creators of Next.js.
+### 5. Inicie o servidor de desenvolvimento
+```bash
+npm run dev
+```
 
-Check out our [Next.js deployment documentation](https://nextjs.org/docs/app/building-your-application/deploying) for more details.
+Acesse [http://localhost:3000](http://localhost:3000) para ver a aplicação rodando! 🎉
+
+### Scripts Disponíveis
+
+```bash
+npm run dev          # Servidor de desenvolvimento com Turbopack
+npm run build        # Build de produção
+npm run start        # Servidor de produção
+npm run lint         # Análise de código
+npm run db:generate  # Gerar migrações do banco
+npm run db:migrate   # Aplicar migrações
+npm run db:push      # Push schema diretamente (dev)
+npm run db:studio    # Interface visual do banco (Drizzle Studio)
+```
+
+## 🎯 Destaques Técnicos
+
+- **Server Components**: Renderização no servidor para melhor performance
+- **App Router**: Roteamento moderno do Next.js 15
+- **Type Safety**: 100% tipado com TypeScript e Zod
+- **Database Schema**: Relacionamentos bem definidos com constraints
+- **Error Handling**: Tratamento robusto de erros em todas as camadas
+- **Performance**: Otimizações de bundle e carregamento
+- **SEO Ready**: Metadata dinâmica e estrutura semântica
+
+## 👨‍💻 Desenvolvedor
+
+**Mikael Thiede**
+- GitHub: [@MikaelMaster](https://github.com/MikaelMaster)
+
+---
+
+> 💡 **Desenvolvi esse projeto para meu processo seletivo na Ambisis**: https://ambisis.com.br/
