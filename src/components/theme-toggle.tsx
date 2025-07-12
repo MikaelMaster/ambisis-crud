@@ -21,14 +21,17 @@ export function ThemeToggle() {
 
     if (!mounted) {
         return (
-            <Select disabled>
-                <SelectTrigger className="w-[130px]">
-                    <div className="flex items-center gap-2">
-                        <Monitor size={18} />
-                        <span>Sistema</span>
-                    </div>
-                </SelectTrigger>
-            </Select>
+            <div className="flex flex-col items-end">
+                <h3 className="text-sm font-medium mb-2">Tema</h3>
+                <Select disabled>
+                    <SelectTrigger className="w-[130px]">
+                        <div className="flex items-center gap-2">
+                            <Monitor size={18} />
+                            <span>Sistema</span>
+                        </div>
+                    </SelectTrigger>
+                </Select>
+            </div>
         )
     }
 
@@ -55,33 +58,35 @@ export function ThemeToggle() {
     }
 
     return (
-        <Select value={theme} onValueChange={setTheme}>
-            <SelectTrigger className="w-[130px]">
-                <div className="flex items-center gap-2">
-                    {getThemeIcon()}
-                    <span>{getThemeLabel()}</span>
-                </div>
-            </SelectTrigger>
-            <SelectContent>
-                <SelectItem value="light">
+        <div className="flex flex-col items-end">
+            <Select value={theme} onValueChange={setTheme}>
+                <SelectTrigger className="w-[130px]">
                     <div className="flex items-center gap-2">
-                        <Sun size={18} />
-                        Claro
+                        {getThemeIcon()}
+                        <span>{getThemeLabel()}</span>
                     </div>
-                </SelectItem>
-                <SelectItem value="dark">
-                    <div className="flex items-center gap-2">
-                        <Moon size={18} />
-                        Escuro
-                    </div>
-                </SelectItem>
-                <SelectItem value="system">
-                    <div className="flex items-center gap-2">
-                        <Monitor size={18} />
-                        Sistema
-                    </div>
-                </SelectItem>
-            </SelectContent>
-        </Select>
+                </SelectTrigger>
+                <SelectContent>
+                    <SelectItem value="light">
+                        <div className="flex items-center gap-2">
+                            <Sun size={18} />
+                            Claro
+                        </div>
+                    </SelectItem>
+                    <SelectItem value="dark">
+                        <div className="flex items-center gap-2">
+                            <Moon size={18} />
+                            Escuro
+                        </div>
+                    </SelectItem>
+                    <SelectItem value="system">
+                        <div className="flex items-center gap-2">
+                            <Monitor size={18} />
+                            Sistema
+                        </div>
+                    </SelectItem>
+                </SelectContent>
+            </Select>
+        </div>
     )
 }

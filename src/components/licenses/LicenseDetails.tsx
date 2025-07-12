@@ -12,7 +12,7 @@ import {
   AlertDialogFooter,
   AlertDialogHeader,
   AlertDialogTitle,
-  AlertDialogTrigger,
+  AlertDialogTrigger
 } from "@/components/ui/alert-dialog"
 import { ArrowLeft, Edit, Loader2, Trash2 } from "lucide-react"
 import Link from "next/link"
@@ -57,30 +57,30 @@ export function LicenseDetails({ license, company }: LicenseDetailsProps) {
   const isExpiringSoon = new Date(license.expiresAt) <= new Date(Date.now() + 30 * 24 * 60 * 60 * 1000) // 30 days
 
   return (
-    <div className="space-y-6">
-      <div className="flex items-center justify-between">
-        <div className="flex items-center gap-4">
-          <Button variant="outline" size="sm" asChild>
+    <div className="space-y-4 sm:space-y-6">
+      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+        <div className="flex flex-col sm:flex-row sm:items-center gap-2 sm:gap-4">
+          <Button variant="outline" size="sm" asChild className="w-fit">
             <Link href={`/company/${company.id}`}>
-              <ArrowLeft size={18} />
-              Voltar
+              <ArrowLeft size={16} />
+              <span className="hidden sm:inline">Voltar</span>
             </Link>
           </Button>
-          <h1 className="text-2xl font-bold">Licença {license.number}</h1>
+          <h1 className="text-xl sm:text-2xl font-bold break-words">Licença {license.number}</h1>
         </div>
-        
-        <div className="flex gap-2">
-          <Button variant="outline" asChild>
+
+        <div className="flex flex-col sm:flex-row gap-2">
+          <Button variant="outline" asChild className="w-full sm:w-auto">
             <Link href={`/licenses/${license.id}/edit`}>
-              <Edit size={18} />
-              Editar
+              <Edit size={16} />
+              <span>Editar</span>
             </Link>
           </Button>
           <AlertDialog>
             <AlertDialogTrigger asChild>
-              <Button variant="destructive" className="cursor-pointer" disabled={isDeleting}>
-                {isDeleting ? <Loader2 size={18} className="animate-spin" /> : <Trash2 size={18} />}
-                Excluir
+              <Button variant="destructive" className="cursor-pointer w-full sm:w-auto" disabled={isDeleting}>
+                {isDeleting ? <Loader2 size={16} className="animate-spin" /> : <Trash2 size={16} />}
+                <span>Excluir</span>
               </Button>
             </AlertDialogTrigger>
             <AlertDialogContent>
@@ -94,10 +94,10 @@ export function LicenseDetails({ license, company }: LicenseDetailsProps) {
                 <AlertDialogCancel className="cursor-pointer">Cancelar</AlertDialogCancel>
                 <AlertDialogAction
                   onClick={handleDelete}
-                  className="bg-destructive text-destructive-foreground hover:bg-destructive/90 cursor-pointer"
+                  className="bg-destructive text-white hover:bg-destructive/90 cursor-pointer"
                 >
                   {isDeleting ? <Loader2 size={18} className="animate-spin" /> : <Trash2 size={18} />}
-                  Excluir
+                  <span>Excluir</span>
                 </AlertDialogAction>
               </AlertDialogFooter>
             </AlertDialogContent>
@@ -110,40 +110,40 @@ export function LicenseDetails({ license, company }: LicenseDetailsProps) {
           <CardTitle>Informações da Licença</CardTitle>
         </CardHeader>
         <CardContent>
-          <div className="grid grid-cols-2 gap-4">
+          <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
             <div>
               <p className="text-sm font-medium text-muted-foreground">Número</p>
-              <p className="text-lg">{license.number}</p>
+              <p className="text-base sm:text-lg break-words">{license.number}</p>
             </div>
             <div>
               <p className="text-sm font-medium text-muted-foreground">Órgão Emissor</p>
-              <p className="text-lg">{license.agency}</p>
+              <p className="text-base sm:text-lg break-words">{license.agency}</p>
             </div>
             <div>
               <p className="text-sm font-medium text-muted-foreground">Data de Emissão</p>
-              <p className="text-lg">
-                {new Date(license.issuedAt).toLocaleDateString("pt-BR")}
+              <p className="text-base sm:text-lg">
+                {new Date(license.issuedAt).toLocaleDateString('pt-BR')}
               </p>
             </div>
             <div>
               <p className="text-sm font-medium text-muted-foreground">Data de Vencimento</p>
-              <div className="flex items-center gap-1">
-                <p className="text-lg">
-                  {new Date(license.expiresAt).toLocaleDateString("pt-BR")}
+              <div className="flex flex-col sm:flex-row sm:items-center gap-1 sm:gap-2">
+                <p className="text-base sm:text-lg">
+                  {new Date(license.expiresAt).toLocaleDateString('pt-BR')}
                 </p>
 
                 {!isExpired && !isExpiringSoon && (
-                  <span className="px-2 py-1 text-xs bg-green-100 text-green-800 rounded-md">
+                  <span className="px-2 py-1 text-xs bg-green-100 text-green-800 rounded-md w-fit">
                     Válida
                   </span>
                 )}
                 {isExpired && (
-                  <span className="px-2 py-3 text-xs bg-red-100 text-red-800 rounded-md">
+                  <span className="px-2 py-1 text-xs bg-red-100 text-red-800 rounded-md w-fit">
                     Vencida
                   </span>
                 )}
                 {!isExpired && isExpiringSoon && (
-                  <span className="px-2 py-1 text-xs bg-yellow-100 text-yellow-800 rounded-md">
+                  <span className="px-2 py-1 text-xs bg-yellow-100 text-yellow-800 rounded-md w-fit">
                     Vence em breve
                   </span>
                 )}
@@ -158,15 +158,15 @@ export function LicenseDetails({ license, company }: LicenseDetailsProps) {
           <CardTitle>Empresa</CardTitle>
         </CardHeader>
         <CardContent>
-          <div className="flex items-center justify-between">
-            <div>
-              <p className="text-lg font-medium">{company.name}</p>
+          <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+            <div className="space-y-1">
+              <p className="text-base sm:text-lg font-medium break-words">{company.name}</p>
               <p className="text-sm text-muted-foreground">{company.cnpj}</p>
               <p className="text-sm text-muted-foreground">
                 {company.city}, {company.state}
               </p>
             </div>
-            <Button variant="outline" asChild>
+            <Button variant="outline" asChild className="w-full sm:w-auto">
               <Link href={`/company/${company.id}`}>
                 Ver Empresa
               </Link>

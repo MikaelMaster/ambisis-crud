@@ -65,7 +65,7 @@ export default async function LicensePage({ params }: { params: Promise<{ id: st
     }
 
     return (
-        <div className="container mx-auto py-16 px-32">
+        <div className="container mx-auto py-6 px-4 sm:py-8 sm:px-6 lg:py-16 lg:px-32">
             <LicenseDetails license={license} company={company} />
         </div>
     )

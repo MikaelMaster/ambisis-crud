@@ -18,8 +18,8 @@ export interface License {
   companyId: number
   number: string
   agency: string
-  issuedAt: string
-  expiresAt: string
+  issuedAt: Date
+  expiresAt: Date
 }
 
 export interface CompanyWithLicenses extends Company {

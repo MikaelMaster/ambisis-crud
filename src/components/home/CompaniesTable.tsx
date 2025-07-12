@@ -28,45 +28,75 @@ export function CompaniesTable({ companies }: CompaniesTableProps) {
 
   return (
     <Card>
-      <CardHeader className="flex flex-row items-center justify-between">
-        <CardTitle>Empresas</CardTitle>
-        <Button asChild>
+      <CardHeader className="flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4">
+        <CardTitle className="text-lg sm:text-xl">Empresas</CardTitle>
+        <Button asChild size="sm" className="w-full sm:w-auto">
           <Link href="/company/new">
-            <PlusCircle size={18} />
-            Nova Empresa
+            <PlusCircle size={16} />
+            <span>Nova Empresa</span>
           </Link>
         </Button>
       </CardHeader>
 
-      <CardContent>
-        <Table>
-          <TableHeader>
-            <TableRow>
-              <TableHead>Nome</TableHead>
-              <TableHead>CNPJ</TableHead>
-              <TableHead>Cidade</TableHead>
-              <TableHead>Estado</TableHead>
-            </TableRow>
-          </TableHeader>
+      <CardContent className="p-0 sm:p-6">
+        {/* Mobile view - Cards */}
+        <div className="block sm:hidden">
+          {companies.map((company) => (
+            <div
+              key={company.id}
+              className="border-b last:border-b-0 p-4 cursor-pointer hover:bg-muted/50"
+              onClick={() => handleRowClick(company.id)}
+            >
+              <div className="font-medium text-sm mb-1">{company.name}</div>
+              <div className="text-xs text-muted-foreground space-y-1">
+                <div>CNPJ: {company.cnpj}</div>
+                <div>{company.city}, {company.state}</div>
+              </div>
+            </div>
+          ))}
+        </div>
 
-          <TableBody>
-            {companies.map((company) => (
-              <TableRow
-                key={company.id}
-                className="cursor-pointer hover:bg-muted/50"
-                onClick={() => handleRowClick(company.id)}
-              >
-                <TableCell className="font-medium">{company.name}</TableCell>
-                <TableCell>{company.cnpj}</TableCell>
-                <TableCell>{company.city}</TableCell>
-                <TableCell>{company.state}</TableCell>
+        {/* Desktop view - Table */}
+        <div className="hidden sm:block">
+          <Table>
+            <TableHeader>
+              <TableRow>
+                <TableHead>Nome</TableHead>
+                <TableHead className="hidden md:table-cell">CNPJ</TableHead>
+                <TableHead>Cidade</TableHead>
+                <TableHead className="hidden lg:table-cell">Estado</TableHead>
               </TableRow>
-            ))}
-          </TableBody>
-        </Table>
-        
+            </TableHeader>
+
+            <TableBody>
+              {companies.map((company) => (
+                <TableRow
+                  key={company.id}
+                  className="cursor-pointer hover:bg-muted/50"
+                  onClick={() => handleRowClick(company.id)}
+                >
+                  <TableCell className="font-medium">
+                    <div>{company.name}</div>
+                    <div className="md:hidden text-xs text-muted-foreground mt-1">
+                      {company.cnpj}
+                    </div>
+                  </TableCell>
+                  <TableCell className="hidden md:table-cell">{company.cnpj}</TableCell>
+                  <TableCell>
+                    <div>{company.city}</div>
+                    <div className="lg:hidden text-xs text-muted-foreground">
+                      {company.state}
+                    </div>
+                  </TableCell>
+                  <TableCell className="hidden lg:table-cell">{company.state}</TableCell>
+                </TableRow>
+              ))}
+            </TableBody>
+          </Table>
+        </div>
+
         {companies.length === 0 && (
-          <div className="text-center py-8 text-muted-foreground">
+          <div className="text-center py-8 text-muted-foreground text-sm">
             Nenhuma empresa encontrada.
           </div>
         )}

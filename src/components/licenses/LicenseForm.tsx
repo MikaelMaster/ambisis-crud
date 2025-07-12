@@ -22,7 +22,6 @@ import { ArrowLeft, Loader2 } from "lucide-react"
 import Link from "next/link"
 import { toast } from "sonner"
 import { createLicense, updateLicense } from "@/app/actions/license"
-import { format, parse } from "date-fns"
 import { DatePicker } from "@/components/ui/date-picker"
 
 type FormData = z.infer<typeof licenseSchema>
@@ -37,14 +36,42 @@ export function LicenseForm({ license, companyId, mode }: LicenseFormProps) {
   const router = useRouter()
   const [isSubmitting, setIsSubmitting] = useState(false)
 
+  // Helper function to normalize date from API to string format
+  const normalizeDateToString = (dateValue: string | Date | undefined): string => {
+    if (!dateValue) return ""
+    
+    let date: Date;
+    
+    if (dateValue instanceof Date) {
+      date = dateValue;
+    } else if (typeof dateValue === "string") {
+      // If it's a string in YYYY-MM-DD format from database, parse it correctly
+      if (/^\d{4}-\d{2}-\d{2}$/.test(dateValue)) {
+        const [year, month, day] = dateValue.split('-').map(Number);
+        date = new Date(year, month - 1, day); // Create local date without timezone conversion
+      } else {
+        date = new Date(dateValue);
+      }
+    } else {
+      return "";
+    }
+    
+    // Use local date components without timezone conversion
+    const year = date.getFullYear();
+    const month = String(date.getMonth() + 1).padStart(2, '0');
+    const day = String(date.getDate()).padStart(2, '0');
+    
+    return `${year}-${month}-${day}`;
+  }
+
   const form = useForm<FormData>({
     resolver: zodResolver(licenseSchema),
     defaultValues: {
       companyId: companyId,
       number: license?.number || "",
       agency: license?.agency || "",
-      issuedAt: license?.issuedAt || "",
-      expiresAt: license?.expiresAt || "",
+      issuedAt: normalizeDateToString(license?.issuedAt),
+      expiresAt: normalizeDateToString(license?.expiresAt),
     },
   })
 
@@ -52,7 +79,9 @@ export function LicenseForm({ license, companyId, mode }: LicenseFormProps) {
   const parseDate = (dateString: string): Date | undefined => {
     if (!dateString) return undefined
     try {
-      return parse(dateString, "yyyy-MM-dd", new Date())
+      const [year, month, day] = dateString.split('-').map(Number)
+      // Create date using local timezone
+      return new Date(year, month - 1, day);
     } catch {
       return undefined
     }
@@ -60,7 +89,13 @@ export function LicenseForm({ license, companyId, mode }: LicenseFormProps) {
 
   const formatDateForSubmission = (date: Date | undefined): string => {
     if (!date) return ""
-    return format(date, "yyyy-MM-dd")
+    
+    // Use local date components without timezone conversion
+    const year = date.getFullYear();
+    const month = String(date.getMonth() + 1).padStart(2, '0');
+    const day = String(date.getDate()).padStart(2, '0');
+    
+    return `${year}-${month}-${day}`;
   }
 
   const onSubmit = async (data: FormData) => {
@@ -103,15 +138,15 @@ export function LicenseForm({ license, companyId, mode }: LicenseFormProps) {
   }
 
   return (
-    <div className="space-y-6">
-      <div className="flex items-center gap-4">
-        <Button variant="outline" size="sm" asChild>
+    <div className="space-y-4 sm:space-y-6">
+      <div className="flex flex-col sm:flex-row sm:items-center gap-2 sm:gap-4">
+        <Button variant="outline" size="sm" asChild className="w-fit">
           <Link href={license ? `/licenses/${license.id}` : `/company/${companyId}`}>
-            <ArrowLeft size={18} />
-            Voltar
+            <ArrowLeft size={16} />
+            <span className="hidden sm:inline">Voltar</span>
           </Link>
         </Button>
-        <h1 className="text-2xl font-bold">
+        <h1 className="text-xl sm:text-2xl font-bold">
           {mode === "create" ? "Nova Licença" : "Editar Licença"}
         </h1>
       </div>
@@ -124,8 +159,8 @@ export function LicenseForm({ license, companyId, mode }: LicenseFormProps) {
         </CardHeader>
         <CardContent>
           <Form {...form}>
-            <form onSubmit={form.handleSubmit(onSubmit)} className="space-y-8">
-              <div className="grid grid-cols-2 gap-4">
+            <form onSubmit={form.handleSubmit(onSubmit)} className="space-y-6 sm:space-y-8">
+              <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
 
                 <FormField
                   control={form.control}
@@ -156,7 +191,7 @@ export function LicenseForm({ license, companyId, mode }: LicenseFormProps) {
                 />
               </div>
 
-              <div className="grid grid-cols-2 gap-4">
+              <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
                 <FormField
                   control={form.control}
                   name="issuedAt"
@@ -170,6 +205,8 @@ export function LicenseForm({ license, companyId, mode }: LicenseFormProps) {
                             field.onChange(formatDateForSubmission(date))
                           }}
                           placeholder="Selecione a data de emissão"
+                          fromYear={new Date().getFullYear() - 50}
+                          toYear={new Date().getFullYear()}
                         />
                       </FormControl>
                       <FormMessage />
@@ -190,6 +227,8 @@ export function LicenseForm({ license, companyId, mode }: LicenseFormProps) {
                             field.onChange(formatDateForSubmission(date))
                           }}
                           placeholder="Selecione a data de vencimento"
+                          fromYear={new Date().getFullYear()}
+                          toYear={new Date().getFullYear() + 50}
                         />
                       </FormControl>
                       <FormMessage />
@@ -198,12 +237,12 @@ export function LicenseForm({ license, companyId, mode }: LicenseFormProps) {
                 />
               </div>
 
-              <div className="flex justify-end gap-2">
-                <Button type="button" variant="outline" asChild>
+              <div className="flex flex-col sm:flex-row justify-end gap-2">
+                <Button type="button" variant="outline" asChild className="w-full sm:w-auto">
                   <Link href={license ? `/licenses/${license.id}` : `/company/${companyId}`}>Cancelar</Link>
                 </Button>
-                <Button type="submit" className="w-20 cursor-pointer" disabled={isSubmitting}>
-                  {isSubmitting ? <Loader2 size={18} className="animate-spin" /> : mode === "create" ? "Criar" : "Salvar"}
+                <Button type="submit" className="w-full sm:w-20 cursor-pointer" disabled={isSubmitting}>
+                  {isSubmitting ? <Loader2 size={18} className="animate-spin" /> : mode === "create" ? "Criar" : "Editar"}
                 </Button>
               </div>
             </form>

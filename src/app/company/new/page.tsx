@@ -7,7 +7,7 @@ export const metadata: Metadata = {
 
 export default async function NewCompanyPage() {
     return (
-        <div className="container mx-auto py-16 px-32">
+        <div className="container mx-auto py-6 px-4 sm:py-8 sm:px-6 lg:py-16 lg:px-32">
             <CompanyForm mode="create" />
         </div>
     )

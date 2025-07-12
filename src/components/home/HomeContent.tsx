@@ -30,9 +30,9 @@ export default async function HomeContent() {
 
     return (
         <>
-            <div className="mb-8 ml-4">
-                <h1 className="text-3xl font-bold">Sistema de Gestão Ambiental</h1>
-                <p className="text-muted-foreground mt-1">
+            <div className="mb-6 sm:mb-8 px-2 sm:px-4">
+                <h1 className="text-2xl sm:text-3xl font-bold">Sistema de Gestão Ambiental</h1>
+                <p className="text-muted-foreground mt-1 text-sm sm:text-base">
                     Gerencie empresas e suas licenças ambientais.
                 </p>
             </div>

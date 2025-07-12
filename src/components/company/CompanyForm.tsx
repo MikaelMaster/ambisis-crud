@@ -174,15 +174,15 @@ export function CompanyForm({ company, mode }: CompanyFormProps) {
   }
 
   return (
-    <div className="space-y-6">
-      <div className="flex items-center gap-4">
-        <Button variant="outline" size="sm" asChild>
+    <div className="space-y-4 sm:space-y-6">
+      <div className="flex flex-col sm:flex-row sm:items-center gap-2 sm:gap-4">
+        <Button variant="outline" size="sm" asChild className="w-fit">
           <Link href={company ? `/company/${company.id}` : "/"}>
-            <ArrowLeft size={18} />
-            Voltar
+            <ArrowLeft size={16} />
+            <span className="hidden sm:inline">Voltar</span>
           </Link>
         </Button>
-        <h1 className="text-2xl font-bold">
+        <h1 className="text-xl sm:text-2xl font-bold">
           {mode === "create" ? "Nova Empresa" : "Editar Empresa"}
         </h1>
       </div>
@@ -236,7 +236,7 @@ export function CompanyForm({ company, mode }: CompanyFormProps) {
                 <h3 className="text-sm font-medium text-muted-foreground mb-4">Endereço</h3>
 
                 <div className="space-y-4">
-                  <div className="grid grid-cols-[1.2fr_0fr_1.5fr_1.5fr] gap-4">
+                  <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
                     <FormField
                       control={form.control}
                       name="cep"
@@ -330,7 +330,7 @@ export function CompanyForm({ company, mode }: CompanyFormProps) {
                     />
                   </div>
 
-                  <div className="grid grid-cols-3 gap-4">
+                  <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4">
                     <FormField
                       control={form.control}
                       name="street"
@@ -389,12 +389,12 @@ export function CompanyForm({ company, mode }: CompanyFormProps) {
                 </div>
               </div>
 
-              <div className="flex justify-end gap-2">
-                <Button type="button" variant="outline" asChild>
+              <div className="flex flex-col sm:flex-row justify-end gap-2">
+                <Button type="button" variant="outline" asChild className="w-full sm:w-auto">
                   <Link href={company ? `/company/${company.id}` : "/"}>Cancelar</Link>
                 </Button>
-                <Button type="submit" className="w-20 cursor-pointer" disabled={isSubmitting}>
-                  {isSubmitting ? <Loader2 size={18} className="animate-spin" /> : mode === "create" ? "Criar" : "Salvar"}
+                <Button type="submit" className="w-full sm:w-20 cursor-pointer" disabled={isSubmitting}>
+                  {isSubmitting ? <Loader2 size={18} className="animate-spin" /> : mode === "create" ? "Criar" : "Editar"}
                 </Button>
               </div>
             </form>

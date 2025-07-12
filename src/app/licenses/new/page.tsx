@@ -15,7 +15,7 @@ export default async function NewLicensePage({ searchParams }: { searchParams: P
     }
 
     return (
-        <div className="container mx-auto py-16 px-32">
+        <div className="container mx-auto py-6 px-4 sm:py-8 sm:px-6 lg:py-16 lg:px-32">
             <LicenseForm companyId={companyId} mode="create" />
         </div>
     )

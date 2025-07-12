@@ -5,7 +5,7 @@ import { db } from "@/db"
 import { licenses } from "@/db/schema/licenses"
 import { companies } from "@/db/schema/companies"
 import { licenseSchema } from "@/lib/schemas"
-import { and, eq } from "drizzle-orm"
+import { and, eq, ne } from "drizzle-orm"
 import { ZodError } from "zod"
 
 export async function createLicense(formData: FormData) {
@@ -46,11 +46,14 @@ export async function createLicense(formData: FormData) {
         throw new Error("Já existe uma licença com este número para esta empresa.")
       }
 
-      // Convert date strings to Date objects
+      // Convert date strings to Date objects using explicit parsing to avoid timezone issues
+      const [issuedYear, issuedMonth, issuedDay] = validatedData.issuedAt.split('-').map(Number);
+      const [expiresYear, expiresMonth, expiresDay] = validatedData.expiresAt.split('-').map(Number);
+
       const licenseData = {
         ...validatedData,
-        issuedAt: new Date(validatedData.issuedAt),
-        expiresAt: new Date(validatedData.expiresAt)
+        issuedAt: new Date(issuedYear, issuedMonth - 1, issuedDay), // Month is 0-indexed
+        expiresAt: new Date(expiresYear, expiresMonth - 1, expiresDay)
       }
 
       const [inserted] = await tx
@@ -70,7 +73,7 @@ export async function createLicense(formData: FormData) {
     // Revalidate cache
     revalidatePath("/")
     revalidatePath(`/company/${validatedData.companyId}`)
-    revalidatePath("/licenses")
+    // revalidatePath(`/licenses/${result.id}`) // Useless in create context.
 
     return { success: true, data: result }
   } catch (error) {
@@ -121,19 +124,24 @@ export async function updateLicense(id: number, formData: FormData) {
         .where(and(
           eq(licenses.companyId, validatedData.companyId),
           eq(licenses.number, validatedData.number),
-          eq(licenses.id, id) // Exclude current license from check
+          ne(licenses.id, id) // Exclude current license from check
         ))
         .limit(1)
       if (existingLicense.length > 0) {
         throw new Error("Já existe uma licença com este número para esta empresa.")
       }
 
-      // Convert date strings to Date objects
+      // Convert date strings to Date objects using explicit parsing to avoid timezone issues
+      const [issuedYear, issuedMonth, issuedDay] = validatedData.issuedAt.split('-').map(Number);
+      const [expiresYear, expiresMonth, expiresDay] = validatedData.expiresAt.split('-').map(Number);
+
       const licenseData = {
         ...validatedData,
-        issuedAt: new Date(validatedData.issuedAt),
-        expiresAt: new Date(validatedData.expiresAt)
+        issuedAt: new Date(issuedYear, issuedMonth - 1, issuedDay), // Month is 0-indexed
+        expiresAt: new Date(expiresYear, expiresMonth - 1, expiresDay)
       }
+
+      console.log("Updating license with data:", licenseData)
 
       await tx
         .update(licenses)
@@ -154,7 +162,6 @@ export async function updateLicense(id: number, formData: FormData) {
     revalidatePath("/")
     revalidatePath(`/company/${validatedData.companyId}`)
     revalidatePath(`/licenses/${id}`)
-    revalidatePath("/licenses")
 
     return { success: true, data: result }
   } catch (error) {

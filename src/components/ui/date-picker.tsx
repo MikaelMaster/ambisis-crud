@@ -15,9 +15,21 @@ interface DatePickerProps {
     date?: Date
     onDateChange?: (date: Date | undefined) => void
     placeholder?: string
+    fromYear?: number
+    toYear?: number
+    fromDate?: Date
+    toDate?: Date
 }
 
-export function DatePicker({ date, onDateChange, placeholder = "Selecione uma data" }: DatePickerProps) {
+export function DatePicker({ 
+    date, 
+    onDateChange, 
+    placeholder = "Selecione uma data",
+    fromYear,
+    toYear,
+    fromDate,
+    toDate
+}: DatePickerProps) {
     const [open, setOpen] = useState(false)
 
     return (
@@ -36,6 +48,10 @@ export function DatePicker({ date, onDateChange, placeholder = "Selecione uma da
                     mode="single"
                     selected={date}
                     captionLayout="dropdown"
+                    fromYear={fromYear}
+                    toYear={toYear}
+                    fromDate={fromDate}
+                    toDate={toDate}
                     onSelect={(selectedDate) => {
                         onDateChange?.(selectedDate)
                         setOpen(false)
