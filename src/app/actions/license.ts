@@ -141,8 +141,6 @@ export async function updateLicense(id: number, formData: FormData) {
         expiresAt: new Date(expiresYear, expiresMonth - 1, expiresDay)
       }
 
-      console.log("Updating license with data:", licenseData)
-
       await tx
         .update(licenses)
         .set(licenseData)
