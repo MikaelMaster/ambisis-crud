@@ -21,9 +21,9 @@ interface DatePickerProps {
     toDate?: Date
 }
 
-export function DatePicker({ 
-    date, 
-    onDateChange, 
+export function DatePicker({
+    date,
+    onDateChange,
     placeholder = "Selecione uma data",
     fromYear,
     toYear,
@@ -39,7 +39,7 @@ export function DatePicker({
                     variant="outline"
                     className="w-full justify-between font-normal"
                 >
-                    {date ? date.toLocaleDateString('pt-BR') : placeholder}
+                    {date ? new Date(date).toLocaleDateString('pt-BR') : placeholder}
                     <ChevronDownIcon className="h-4 w-4" />
                 </Button>
             </PopoverTrigger>

@@ -9,12 +9,14 @@ export async function GET(req: NextRequest) {
         const { searchParams } = new URL(req.url)
         const companyId = searchParams.get('companyId')
 
+        // Depending on the presence of companyId, fetch either specific or all licenses
         if (companyId) {
             const companyIdNum = Number(companyId)
-            if (isNaN(companyIdNum)) {
+            if (isNaN(companyIdNum)) { // Validate that companyId is a number
                 return NextResponse.json({ error: 'Invalid company ID' }, { status: HttpStatusCode.BadRequest })
             }
-            
+
+            // Fetch licenses for the specified company
             const companyLicenses = await db
                 .select()
                 .from(licenses)
@@ -23,6 +25,7 @@ export async function GET(req: NextRequest) {
 
             return NextResponse.json(companyLicenses)
         } else {
+            // Fetch all licenses if no companyId is provided
             const allLicenses = await db
                 .select()
                 .from(licenses)

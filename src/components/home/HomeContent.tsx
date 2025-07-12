@@ -9,6 +9,9 @@ import { unstable_noStore } from "next/cache"
 async function getCompanies(): Promise<Company[]> {
     // Ensure this function is not cached.
     // Yes, it's needed, otherwise sometimes the data is not fresh.
+    //
+    // The correct here would be to use SWR, but since is a simple project,
+    // we can just use this to ensure the data is always fresh.
     unstable_noStore()
 
     try {
@@ -20,7 +23,7 @@ async function getCompanies(): Promise<Company[]> {
 
         return response.data
     } catch {
-        // Silent fail for server-side rendering - return empty array
+        // Silent fail for server-side rendering - errors will be handled by 404
         return []
     }
 }

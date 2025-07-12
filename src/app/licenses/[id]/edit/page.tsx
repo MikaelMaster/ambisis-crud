@@ -26,8 +26,9 @@ async function getLicense(id: string): Promise<License | null> {
 
 export default async function EditLicensePage({ params }: { params: Promise<{ id: string }> }) {
     const resolvedParams = await params
-    const license = await getLicense(resolvedParams.id)
+    const license = await getLicense(resolvedParams.id) // Fetch license details
     
+    // If license is not found, trigger a 404 page
     if (!license) {
         notFound()
     }

@@ -36,82 +36,25 @@ export function LicenseForm({ license, companyId, mode }: LicenseFormProps) {
   const router = useRouter()
   const [isSubmitting, setIsSubmitting] = useState(false)
 
-  // Helper function to normalize date from API to string format
-  const normalizeDateToString = (dateValue: string | Date | undefined): string => {
-    if (!dateValue) return ""
-    
-    let date: Date;
-    
-    if (dateValue instanceof Date) {
-      date = dateValue;
-    } else if (typeof dateValue === "string") {
-      // If it's a string in YYYY-MM-DD format from database, parse it correctly
-      if (/^\d{4}-\d{2}-\d{2}$/.test(dateValue)) {
-        const [year, month, day] = dateValue.split('-').map(Number);
-        date = new Date(year, month - 1, day); // Create local date without timezone conversion
-      } else {
-        date = new Date(dateValue);
-      }
-    } else {
-      return "";
-    }
-    
-    // Use local date components without timezone conversion
-    const year = date.getFullYear();
-    const month = String(date.getMonth() + 1).padStart(2, '0');
-    const day = String(date.getDate()).padStart(2, '0');
-    
-    return `${year}-${month}-${day}`;
-  }
-
   const form = useForm<FormData>({
     resolver: zodResolver(licenseSchema),
     defaultValues: {
       companyId: companyId,
       number: license?.number || "",
       agency: license?.agency || "",
-      issuedAt: normalizeDateToString(license?.issuedAt),
-      expiresAt: normalizeDateToString(license?.expiresAt),
-    },
-  })
-
-  // Helper functions to convert between string and Date
-  const parseDate = (dateString: string): Date | undefined => {
-    if (!dateString) return undefined
-    try {
-      const [year, month, day] = dateString.split('-').map(Number)
-      // Create date using local timezone
-      return new Date(year, month - 1, day);
-    } catch {
-      return undefined
+      issuedAt: license?.issuedAt ? new Date(license.issuedAt) : undefined,
+      expiresAt: license?.expiresAt ? new Date(license.expiresAt) : undefined
     }
-  }
-
-  const formatDateForSubmission = (date: Date | undefined): string => {
-    if (!date) return ""
-    
-    // Use local date components without timezone conversion
-    const year = date.getFullYear();
-    const month = String(date.getMonth() + 1).padStart(2, '0');
-    const day = String(date.getDate()).padStart(2, '0');
-    
-    return `${year}-${month}-${day}`;
-  }
+  })
 
   const onSubmit = async (data: FormData) => {
     setIsSubmitting(true)
     try {
-      // Create FormData object for server action
-      const formData = new FormData()
-      Object.entries(data).forEach(([key, value]) => {
-        formData.append(key, value?.toString() || "")
-      })
-
       let result
       if (mode === "create") {
-        result = await createLicense(formData)
+        result = await createLicense(data)
       } else {
-        result = await updateLicense(license!.id, formData)
+        result = await updateLicense(license!.id, data)
       }
 
       if (!result.success) {
@@ -132,7 +75,6 @@ export function LicenseForm({ license, companyId, mode }: LicenseFormProps) {
       toast.error("Erro ao salvar licença", {
         description: error instanceof Error ? error.message : "Ocorreu um erro inesperado ao salvar a licença."
       })
-    } finally {
       setIsSubmitting(false)
     }
   }
@@ -146,6 +88,7 @@ export function LicenseForm({ license, companyId, mode }: LicenseFormProps) {
             <span className="hidden sm:inline">Voltar</span>
           </Link>
         </Button>
+
         <h1 className="text-xl sm:text-2xl font-bold">
           {mode === "create" ? "Nova Licença" : "Editar Licença"}
         </h1>
@@ -157,11 +100,11 @@ export function LicenseForm({ license, companyId, mode }: LicenseFormProps) {
             {mode === "create" ? "Criar Nova Licença" : "Editar Licença"}
           </CardTitle>
         </CardHeader>
+
         <CardContent>
           <Form {...form}>
             <form onSubmit={form.handleSubmit(onSubmit)} className="space-y-6 sm:space-y-8">
               <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
-
                 <FormField
                   control={form.control}
                   name="number"
@@ -200,9 +143,9 @@ export function LicenseForm({ license, companyId, mode }: LicenseFormProps) {
                       <FormLabel>Data de Emissão</FormLabel>
                       <FormControl>
                         <DatePicker
-                          date={parseDate(field.value)}
+                          date={field.value}
                           onDateChange={(date: Date | undefined) => {
-                            field.onChange(formatDateForSubmission(date))
+                            field.onChange(date)
                           }}
                           placeholder="Selecione a data de emissão"
                           fromYear={new Date().getFullYear() - 50}
@@ -222,9 +165,9 @@ export function LicenseForm({ license, companyId, mode }: LicenseFormProps) {
                       <FormLabel>Data de Vencimento</FormLabel>
                       <FormControl>
                         <DatePicker
-                          date={parseDate(field.value)}
+                          date={field.value}
                           onDateChange={(date: Date | undefined) => {
-                            field.onChange(formatDateForSubmission(date))
+                            field.onChange(date)
                           }}
                           placeholder="Selecione a data de vencimento"
                           fromYear={new Date().getFullYear()}

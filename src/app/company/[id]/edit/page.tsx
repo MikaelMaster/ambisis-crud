@@ -26,8 +26,9 @@ async function getCompany(id: string): Promise<Company | null> {
 
 export default async function EditCompanyPage({ params }: { params: Promise<{ id: string }> }) {
     const resolvedParams = await params
-    const company = await getCompany(resolvedParams.id)
+    const company = await getCompany(resolvedParams.id) // Fetch company data
 
+    // Check if company data was retrieved successfully
     if (!company) {
         notFound()
     }

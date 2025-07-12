@@ -17,7 +17,7 @@ import {
 import { ArrowLeft, Edit, Loader2, Trash2 } from "lucide-react"
 import Link from "next/link"
 import { useRouter } from "next/navigation"
-import { useState } from "react"
+import { useMemo, useState } from "react"
 import { toast } from "sonner"
 import { deleteLicense } from "@/app/actions/license"
 
@@ -48,13 +48,17 @@ export function LicenseDetails({ license, company }: LicenseDetailsProps) {
       toast.error("Erro ao excluir licença", {
         description: error instanceof Error ? error.message : "Ocorreu um erro inesperado ao tentar excluir a licença."
       })
-    } finally {
       setIsDeleting(false)
     }
   }
 
-  const isExpired = new Date(license.expiresAt) < new Date()
-  const isExpiringSoon = new Date(license.expiresAt) <= new Date(Date.now() + 30 * 24 * 60 * 60 * 1000) // 30 days
+  const isExpired = useMemo(() => {
+    return new Date(license.expiresAt) < new Date()
+  }, [license.expiresAt])
+  
+  const isExpiringSoon = useMemo(() => {
+    return new Date(license.expiresAt) <= new Date(Date.now() + 30 * 24 * 60 * 60 * 1000) // 30 days
+  }, [license.expiresAt])
 
   return (
     <div className="space-y-4 sm:space-y-6">
@@ -66,6 +70,7 @@ export function LicenseDetails({ license, company }: LicenseDetailsProps) {
               <span className="hidden sm:inline">Voltar</span>
             </Link>
           </Button>
+
           <h1 className="text-xl sm:text-2xl font-bold break-words">Licença {license.number}</h1>
         </div>
 
@@ -76,6 +81,7 @@ export function LicenseDetails({ license, company }: LicenseDetailsProps) {
               <span>Editar</span>
             </Link>
           </Button>
+
           <AlertDialog>
             <AlertDialogTrigger asChild>
               <Button variant="destructive" className="cursor-pointer w-full sm:w-auto" disabled={isDeleting}>
@@ -83,6 +89,7 @@ export function LicenseDetails({ license, company }: LicenseDetailsProps) {
                 <span>Excluir</span>
               </Button>
             </AlertDialogTrigger>
+
             <AlertDialogContent>
               <AlertDialogHeader>
                 <AlertDialogTitle>Confirmar exclusão</AlertDialogTitle>
@@ -90,6 +97,7 @@ export function LicenseDetails({ license, company }: LicenseDetailsProps) {
                   {`Tem certeza que deseja excluir a licença "${license.number}"? Esta ação não pode ser desfeita.`}
                 </AlertDialogDescription>
               </AlertDialogHeader>
+
               <AlertDialogFooter>
                 <AlertDialogCancel className="cursor-pointer">Cancelar</AlertDialogCancel>
                 <AlertDialogAction
@@ -109,6 +117,7 @@ export function LicenseDetails({ license, company }: LicenseDetailsProps) {
         <CardHeader>
           <CardTitle>Informações da Licença</CardTitle>
         </CardHeader>
+
         <CardContent>
           <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
             <div>
@@ -125,6 +134,7 @@ export function LicenseDetails({ license, company }: LicenseDetailsProps) {
                 {new Date(license.issuedAt).toLocaleDateString('pt-BR')}
               </p>
             </div>
+
             <div>
               <p className="text-sm font-medium text-muted-foreground">Data de Vencimento</p>
               <div className="flex flex-col sm:flex-row sm:items-center gap-1 sm:gap-2">
@@ -157,6 +167,7 @@ export function LicenseDetails({ license, company }: LicenseDetailsProps) {
         <CardHeader>
           <CardTitle>Empresa</CardTitle>
         </CardHeader>
+
         <CardContent>
           <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
             <div className="space-y-1">
@@ -166,6 +177,7 @@ export function LicenseDetails({ license, company }: LicenseDetailsProps) {
                 {company.city}, {company.state}
               </p>
             </div>
+            
             <Button variant="outline" asChild className="w-full sm:w-auto">
               <Link href={`/company/${company.id}`}>
                 Ver Empresa

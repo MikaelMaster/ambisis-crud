@@ -1,7 +1,16 @@
 import z from "zod"
 import { BrazilState } from "../enums/BrazilState"
 
-// Simple function to validate a Brazilian CNPJ.
+/**
+ * Validates a Brazilian CNPJ (Cadastro Nacional da Pessoa Jurídica) number.
+ *
+ * This function checks if the provided CNPJ string is properly formatted,
+ * contains 14 digits, is not a sequence of the same digit, and passes both
+ * verification digit checks according to official CNPJ validation rules.
+ *
+ * @param cnpj - The CNPJ number as a string, which may include formatting characters.
+ * @returns `true` if the CNPJ is valid, `false` otherwise.
+ */
 const validateCNPJ = (cnpj: string): boolean => {
     // Removes the formatting characters.
     const cleanCNPJ = cnpj.replace(/[^\d]/g, '')
@@ -41,7 +50,22 @@ const validateCNPJ = (cnpj: string): boolean => {
     return parseInt(cleanCNPJ[13]) === secondDigit
 }
 
-// Schema for validating a company.
+/**
+ * Schema definition for a company using Zod.
+ *
+ * Fields:
+ * - `name`: Company name. Required, 3-100 characters.
+ * - `cnpj`: Brazilian CNPJ. Required, exactly 18 characters, must match format `XX.XXX.XXX/XXXX-XX` and pass custom validation.
+ * - `cep`: Brazilian postal code (CEP). Required, exactly 9 characters, must match format `XXXXX-XXX`.
+ * - `street`: Street name. Required, 3-100 characters.
+ * - `number`: Street number. Required, 1-10 characters.
+ * - `city`: City name. Required, 3-50 characters.
+ * - `state`: Brazilian state. Must be one of the values in `BrazilState`.
+ * - `district`: District/Bairro. Required, 3-50 characters.
+ * - `complement`: Address complement. Optional, up to 50 characters, can be null.
+ *
+ * All fields include custom error messages in Portuguese.
+ */
 export const companySchema = z.object({
     name: z.string('O nome da empresa é obrigatório.')
         .min(3, 'O nome deve ter pelo menos 3 caracteres.')
@@ -73,7 +97,18 @@ export const companySchema = z.object({
         .nullable()
 })
 
-// Schema for validating a license.
+/**
+ * Schema for validating license information.
+ *
+ * Fields:
+ * - `companyId`: Positive integer representing the company ID.
+ * - `number`: String (1-50 chars) representing the license number.
+ * - `agency`: String (3-255 chars) representing the issuing agency.
+ * - `issuedAt`: Date representing when the license was issued.
+ * - `expiresAt`: Date representing when the license expires.
+ *
+ * All fields are required and have custom validation messages.
+ */
 export const licenseSchema = z.object({
     companyId: z
         .number()
@@ -85,10 +120,6 @@ export const licenseSchema = z.object({
     agency: z.string('O órgão emissor é obrigatório.')
         .min(3, 'O órgão deve ter pelo menos 3 caracteres.')
         .max(255, 'O órgão não deve exceder 255 caracteres.'),
-    issuedAt: z
-        .string('Insira uma data.')
-        .regex(/^\d{4}-\d{2}-\d{2}$/, 'Insira uma data válida.'),
-    expiresAt: z
-        .string('Insira uma data')
-        .regex(/^\d{4}-\d{2}-\d{2}$/, 'Insira uma data válida.')
+    issuedAt: z.date('Insira uma data de emissão.'),
+    expiresAt: z.date('Insira uma data de expiração.')
 })

@@ -10,6 +10,8 @@ export const licenses = mysqlTable('licenses', {
     agency: varchar('agency', { length: 255 }).notNull(),
     issuedAt: datetime('issued_at').notNull(),
     expiresAt: datetime('expires_at').notNull()
-}, (table) => ({
-    companyLicenseNumberIdx: uniqueIndex('company_license_number_idx').on(table.companyId, table.number)
-}))
+}, (table) => [
+    // Unique index for company and license number,
+    // ensures that a company cannot have two licenses with the same number.
+    uniqueIndex('company_license_number_idx').on(table.companyId, table.number)
+])

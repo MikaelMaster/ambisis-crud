@@ -11,7 +11,7 @@ import {
   FormField,
   FormItem,
   FormLabel,
-  FormMessage,
+  FormMessage
 } from "@/components/ui/form"
 import { Input } from "@/components/ui/input"
 import {
@@ -19,7 +19,7 @@ import {
   SelectContent,
   SelectItem,
   SelectTrigger,
-  SelectValue,
+  SelectValue
 } from "@/components/ui/select"
 import { companySchema } from "@/lib/schemas"
 import { BrazilState } from "@/enums/BrazilState"
@@ -67,14 +67,14 @@ export function CompanyForm({ company, mode }: CompanyFormProps) {
       street: company?.street || "",
       number: company?.number || "",
       city: company?.city || "",
-      state: company?.state || BrazilState.SP,
+      state: company?.state || BrazilState.SC,
       district: company?.district || "",
-      complement: company?.complement || "",
-    },
+      complement: company?.complement || ""
+    }
   })
 
-  // Formatador para CEP
-  const formatCep = (value: string) => {
+  // Formatter to CEP - 00000-000
+  const formatCEP = (value: string) => {
     const numbers = value.replace(/\D/g, '')
     if (numbers.length <= 5) {
       return numbers
@@ -82,8 +82,8 @@ export function CompanyForm({ company, mode }: CompanyFormProps) {
     return `${numbers.slice(0, 5)}-${numbers.slice(5, 8)}`
   }
 
-  // Formatador para CNPJ
-  const formatCnpj = (value: string) => {
+  // Formatter to CNPJ - xx.xxx.xxx/xxxx-xx
+  const formatCNPJ = (value: string) => {
     const numbers = value.replace(/\D/g, '')
     if (numbers.length <= 2) {
       return numbers
@@ -100,7 +100,6 @@ export function CompanyForm({ company, mode }: CompanyFormProps) {
     return `${numbers.slice(0, 2)}.${numbers.slice(2, 5)}.${numbers.slice(5, 8)}/${numbers.slice(8, 12)}-${numbers.slice(12, 14)}`
   }
 
-  // Função para buscar CEP no ViaCEP
   const fetchCepData = async (cep: string) => {
     const cleanCep = cep.replace(/\D/g, '')
     if (cleanCep.length !== 8) return
@@ -115,7 +114,7 @@ export function CompanyForm({ company, mode }: CompanyFormProps) {
         form.setValue('city', data.localidade)
         form.setValue('district', data.bairro)
 
-        // Converter o estado para o enum correto
+        // Converts the state to the enum value
         const stateKey = data.uf as keyof typeof BrazilState
         if (BrazilState[stateKey]) {
           form.setValue('state', BrazilState[stateKey])
@@ -168,7 +167,6 @@ export function CompanyForm({ company, mode }: CompanyFormProps) {
       toast.error("Erro ao salvar empresa", {
         description: error instanceof Error ? error.message : "Ocorreu um erro inesperado ao salvar a empresa."
       })
-    } finally {
       setIsSubmitting(false)
     }
   }
@@ -182,6 +180,7 @@ export function CompanyForm({ company, mode }: CompanyFormProps) {
             <span className="hidden sm:inline">Voltar</span>
           </Link>
         </Button>
+
         <h1 className="text-xl sm:text-2xl font-bold">
           {mode === "create" ? "Nova Empresa" : "Editar Empresa"}
         </h1>
@@ -193,6 +192,7 @@ export function CompanyForm({ company, mode }: CompanyFormProps) {
             {mode === "create" ? "Criar Nova Empresa" : "Editar Empresa"}
           </CardTitle>
         </CardHeader>
+
         <CardContent>
           <Form {...form}>
             <form onSubmit={form.handleSubmit(onSubmit)} className="space-y-4">
@@ -221,7 +221,7 @@ export function CompanyForm({ company, mode }: CompanyFormProps) {
                         placeholder="00.000.000/0000-00"
                         {...field}
                         onChange={(e) => {
-                          const formatted = formatCnpj(e.target.value)
+                          const formatted = formatCNPJ(e.target.value)
                           field.onChange(formatted)
                         }}
                         maxLength={18}
@@ -249,7 +249,7 @@ export function CompanyForm({ company, mode }: CompanyFormProps) {
                                 placeholder="00000-000"
                                 {...field}
                                 onChange={(e) => {
-                                  const formatted = formatCep(e.target.value)
+                                  const formatted = formatCEP(e.target.value)
                                   field.onChange(formatted)
                                   if (formatted.length === 9) {
                                     fetchCepData(formatted)
@@ -393,6 +393,7 @@ export function CompanyForm({ company, mode }: CompanyFormProps) {
                 <Button type="button" variant="outline" asChild className="w-full sm:w-auto">
                   <Link href={company ? `/company/${company.id}` : "/"}>Cancelar</Link>
                 </Button>
+                
                 <Button type="submit" className="w-full sm:w-20 cursor-pointer" disabled={isSubmitting}>
                   {isSubmitting ? <Loader2 size={18} className="animate-spin" /> : mode === "create" ? "Criar" : "Editar"}
                 </Button>

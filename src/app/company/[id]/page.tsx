@@ -7,8 +7,9 @@ import { HttpStatusCode } from "axios"
 
 export async function generateMetadata({ params }: { params: Promise<{ id: string }> }): Promise<Metadata> {
     const resolvedParams = await params
-    const company = await getCompany(resolvedParams.id)
+    const company = await getCompany(resolvedParams.id) // Fetch company details
     
+    // If company is not found, return a metadata object for 404
     if (!company) {
         return {
             title: "Empresa não encontrada"
@@ -45,18 +46,21 @@ async function getCompanyLicenses(companyId: string): Promise<License[]> {
 
         return response.data
     } catch {
-        // Silent fail for server-side rendering - return empty array
+        // Silent fail for server-side rendering - errors will be handled by notFound()
         return []
     }
 }
 
 export default async function CompanyPage({ params }: { params: Promise<{ id: string }> }) {
     const resolvedParams = await params
-    const company = await getCompany(resolvedParams.id)
+    const company = await getCompany(resolvedParams.id) // Fetch company details
+
+    // If company is not found, trigger a 404 page
     if (!company) {
         notFound()
     }
 
+    // Fetch licenses for the company
     const licenses = await getCompanyLicenses(resolvedParams.id)
 
     return (

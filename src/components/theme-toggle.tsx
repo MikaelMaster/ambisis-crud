@@ -22,7 +22,6 @@ export function ThemeToggle() {
     if (!mounted) {
         return (
             <div className="flex flex-col items-end">
-                <h3 className="text-sm font-medium mb-2">Tema</h3>
                 <Select disabled>
                     <SelectTrigger className="w-[130px]">
                         <div className="flex items-center gap-2">

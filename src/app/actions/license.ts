@@ -6,19 +6,24 @@ import { licenses } from "@/db/schema/licenses"
 import { companies } from "@/db/schema/companies"
 import { licenseSchema } from "@/lib/schemas"
 import { and, eq, ne } from "drizzle-orm"
-import { ZodError } from "zod"
+import z, { ZodError } from "zod"
 
-export async function createLicense(formData: FormData) {
+type FormData = z.infer<typeof licenseSchema>
+
+/**
+ * Creates a new license for a company.
+ *
+ * This function extracts license data from the provided `FormData`, validates it using `licenseSchema`,
+ * checks if the company exists, and ensures there is no existing license with the same number for the company.
+ * If all checks pass, it inserts the new license into the database within a transaction and returns the newly created license.
+ * Cache is revalidated for relevant paths after creation.
+ *
+ * @param data - The form data containing license information.
+ * @returns An object indicating success or failure. On success, returns the newly created license data.
+ *          On failure, returns an error message and, if validation fails, details about the issues.
+ */
+export async function createLicense(data: FormData) {
   try {
-    // Extract data from FormData
-    const data = {
-      companyId: Number(formData.get("companyId")),
-      number: formData.get("number") as string,
-      agency: formData.get("agency") as string,
-      issuedAt: formData.get("issuedAt") as string,
-      expiresAt: formData.get("expiresAt") as string,
-    }
-
     // Validate data
     const validatedData = licenseSchema.parse(data)
 
@@ -46,19 +51,9 @@ export async function createLicense(formData: FormData) {
         throw new Error("Já existe uma licença com este número para esta empresa.")
       }
 
-      // Convert date strings to Date objects using explicit parsing to avoid timezone issues
-      const [issuedYear, issuedMonth, issuedDay] = validatedData.issuedAt.split('-').map(Number);
-      const [expiresYear, expiresMonth, expiresDay] = validatedData.expiresAt.split('-').map(Number);
-
-      const licenseData = {
-        ...validatedData,
-        issuedAt: new Date(issuedYear, issuedMonth - 1, issuedDay), // Month is 0-indexed
-        expiresAt: new Date(expiresYear, expiresMonth - 1, expiresDay)
-      }
-
       const [inserted] = await tx
         .insert(licenses)
-        .values(licenseData)
+        .values(validatedData)
         .$returningId()
 
       const [newLicense] = await tx
@@ -73,10 +68,13 @@ export async function createLicense(formData: FormData) {
     // Revalidate cache
     revalidatePath("/")
     revalidatePath(`/company/${validatedData.companyId}`)
-    // revalidatePath(`/licenses/${result.id}`) // Useless in create context.
 
-    return { success: true, data: result }
+    return {
+      success: true,
+      data: result
+    }
   } catch (error) {
+    // Schema validation error
     if (error instanceof ZodError) {
       return {
         success: false,
@@ -92,17 +90,20 @@ export async function createLicense(formData: FormData) {
   }
 }
 
-export async function updateLicense(id: number, formData: FormData) {
+/**
+ * Updates an existing license record in the database.
+ *
+ * This function extracts license data from the provided `FormData`, validates it using `licenseSchema`,
+ * checks for duplicate license numbers within the same company (excluding the current license),
+ * and updates the license if all checks pass. It also revalidates relevant cache paths after the update.
+ *
+ * @param id - The unique identifier of the license to update.
+ * @param data - The form data containing updated license fields.
+ * @returns An object indicating success or failure. On success, returns the updated license data.
+ *          On failure, returns an error message and, if validation fails, details about the issues.
+ */
+export async function updateLicense(id: number, data: FormData) {
   try {
-    // Extract data from FormData
-    const data = {
-      companyId: Number(formData.get("companyId")),
-      number: formData.get("number") as string,
-      agency: formData.get("agency") as string,
-      issuedAt: formData.get("issuedAt") as string,
-      expiresAt: formData.get("expiresAt") as string
-    }
-
     // Validate data
     const validatedData = licenseSchema.parse(data)
 
@@ -131,22 +132,14 @@ export async function updateLicense(id: number, formData: FormData) {
         throw new Error("Já existe uma licença com este número para esta empresa.")
       }
 
-      // Convert date strings to Date objects using explicit parsing to avoid timezone issues
-      const [issuedYear, issuedMonth, issuedDay] = validatedData.issuedAt.split('-').map(Number);
-      const [expiresYear, expiresMonth, expiresDay] = validatedData.expiresAt.split('-').map(Number);
-
-      const licenseData = {
-        ...validatedData,
-        issuedAt: new Date(issuedYear, issuedMonth - 1, issuedDay), // Month is 0-indexed
-        expiresAt: new Date(expiresYear, expiresMonth - 1, expiresDay)
-      }
-
+      // Update license
       await tx
         .update(licenses)
-        .set(licenseData)
+        .set(validatedData)
         .where(eq(licenses.id, id))
         .limit(1)
 
+      // Fetch the updated license
       const [updatedLicense] = await tx
         .select()
         .from(licenses)
@@ -161,8 +154,12 @@ export async function updateLicense(id: number, formData: FormData) {
     revalidatePath(`/company/${validatedData.companyId}`)
     revalidatePath(`/licenses/${id}`)
 
-    return { success: true, data: result }
+    return {
+      success: true,
+      data: result
+    }
   } catch (error) {
+    // Schema validation error
     if (error instanceof ZodError) {
       return {
         success: false,
@@ -178,6 +175,19 @@ export async function updateLicense(id: number, formData: FormData) {
   }
 }
 
+/**
+ * Deletes a license by its ID from the database.
+ *
+ * This function first retrieves the license to ensure it exists and to obtain its associated company ID.
+ * If the license does not exist, it returns an error.
+ * If the license exists, it deletes the license and checks if the deletion was successful.
+ * After deletion, it triggers cache revalidation for relevant paths.
+ *
+ * @param id - The unique identifier of the license to delete.
+ * @returns An object indicating the success or failure of the operation.
+ *          On success, includes the company ID associated with the deleted license.
+ *          On failure, includes an error message.
+ */
 export async function deleteLicense(id: number) {
   try {
     // Get license info before deleting for revalidation
@@ -187,12 +197,15 @@ export async function deleteLicense(id: number) {
       .where(eq(licenses.id, id))
       .limit(1)
 
+    // Check if license exists - 1
     if (!license) {
       return { success: false, error: "Licença não encontrada." }
     }
 
+    // Delete license
     const result = await db.delete(licenses).where(eq(licenses.id, id)).limit(1)
 
+    // Check if the delete was successful - 2
     if (result[0].affectedRows === 0) {
       return { success: false, error: "Licença não encontrada." }
     }
@@ -202,7 +215,10 @@ export async function deleteLicense(id: number) {
     revalidatePath(`/company/${license.companyId}`)
     revalidatePath("/licenses")
 
-    return { success: true, companyId: license.companyId }
+    return {
+      success: true,
+      companyId: license.companyId
+    }
   } catch (error) {
     return {
       success: false,

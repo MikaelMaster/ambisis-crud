@@ -7,8 +7,9 @@ import { HttpStatusCode } from "axios"
 
 export async function generateMetadata({ params }: { params: Promise<{ id: string }> }): Promise<Metadata> {
     const resolvedParams = await params
-    const license = await getLicense(resolvedParams.id)
+    const license = await getLicense(resolvedParams.id) // Fetch license details
     
+    // If license is not found, return a metadata object for 404
     if (!license) {
         return {
             title: "Licença não encontrada"
@@ -52,14 +53,17 @@ async function getCompany(id: number): Promise<Company | null> {
 
 export default async function LicensePage({ params }: { params: Promise<{ id: string }> }) {
     const resolvedParams = await params
-    const license = await getLicense(resolvedParams.id)
+    const license = await getLicense(resolvedParams.id) // Fetch license details
 
+    // If license is not found, trigger a 404 page
     if (!license) {
         notFound()
     }
 
+    // Fetch company details for the license
     const company = await getCompany(license.companyId)
 
+    // If company is not found, trigger a 404 page
     if (!company) {
         notFound()
     }

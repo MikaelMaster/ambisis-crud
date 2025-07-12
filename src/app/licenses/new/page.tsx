@@ -8,8 +8,9 @@ export const metadata: Metadata = {
 
 export default async function NewLicensePage({ searchParams }: { searchParams: Promise<{ companyId?: string }> }) {
     const resolvedSearchParams = await searchParams
-    const companyId = resolvedSearchParams.companyId ? parseInt(resolvedSearchParams.companyId) : null
+    const companyId = resolvedSearchParams.companyId ? parseInt(resolvedSearchParams.companyId) : null // Ensure companyId is a number or null
 
+    // Validate companyId
     if (!companyId) {
         notFound()
     }

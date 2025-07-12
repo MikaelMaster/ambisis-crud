@@ -9,7 +9,7 @@ import {
   TableCell,
   TableHead,
   TableHeader,
-  TableRow,
+  TableRow
 } from "@/components/ui/table"
 import {
   AlertDialog,
@@ -20,7 +20,7 @@ import {
   AlertDialogFooter,
   AlertDialogHeader,
   AlertDialogTitle,
-  AlertDialogTrigger,
+  AlertDialogTrigger
 } from "@/components/ui/alert-dialog"
 import { ArrowLeft, Edit, Loader2, PlusCircle, Trash2 } from "lucide-react"
 import Link from "next/link"
@@ -56,7 +56,6 @@ export function CompanyDetails({ company, licenses }: CompanyDetailsProps) {
       toast.error("Erro ao excluir empresa", {
         description: error instanceof Error ? error.message : "Ocorreu um erro inesperado ao tentar excluir a empresa."
       })
-    } finally {
       setIsDeleting(false)
     }
   }
@@ -75,8 +74,10 @@ export function CompanyDetails({ company, licenses }: CompanyDetailsProps) {
               <span className="hidden sm:inline">Voltar</span>
             </Link>
           </Button>
+
           <h1 className="text-xl sm:text-2xl font-bold break-words">{company.name}</h1>
         </div>
+
         <div className="flex flex-col sm:flex-row gap-2">
           <Button variant="outline" asChild className="w-full sm:w-auto">
             <Link href={`/company/${company.id}/edit`}>
@@ -84,6 +85,7 @@ export function CompanyDetails({ company, licenses }: CompanyDetailsProps) {
               <span>Editar</span>
             </Link>
           </Button>
+
           <AlertDialog>
             <AlertDialogTrigger asChild>
               <Button variant="destructive" className="cursor-pointer w-full sm:w-auto" disabled={isDeleting}>
@@ -91,6 +93,7 @@ export function CompanyDetails({ company, licenses }: CompanyDetailsProps) {
                 <span>Excluir</span>
               </Button>
             </AlertDialogTrigger>
+
             <AlertDialogContent>
               <AlertDialogHeader>
                 <AlertDialogTitle>Confirmar exclusão</AlertDialogTitle>
@@ -98,6 +101,7 @@ export function CompanyDetails({ company, licenses }: CompanyDetailsProps) {
                   {`Tem certeza que deseja excluir a empresa "${company.name}"? Esta ação não pode ser desfeita e todas as licenças associadas também serão excluídas.`}
                 </AlertDialogDescription>
               </AlertDialogHeader>
+
               <AlertDialogFooter>
                 <AlertDialogCancel className="cursor-pointer">Cancelar</AlertDialogCancel>
                 <AlertDialogAction
@@ -117,12 +121,14 @@ export function CompanyDetails({ company, licenses }: CompanyDetailsProps) {
         <CardHeader>
           <CardTitle>Informações da Empresa</CardTitle>
         </CardHeader>
+
         <CardContent>
           <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
             <div>
               <p className="text-sm font-medium text-muted-foreground">Nome</p>
               <p className="text-base sm:text-lg break-words">{company.name}</p>
             </div>
+
             <div>
               <p className="text-sm font-medium text-muted-foreground">CNPJ</p>
               <p className="text-base sm:text-lg">{company.cnpj}</p>
@@ -135,6 +141,7 @@ export function CompanyDetails({ company, licenses }: CompanyDetailsProps) {
         <CardHeader>
           <CardTitle>Endereço</CardTitle>
         </CardHeader>
+
         <CardContent>
           <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
             <div>
@@ -225,10 +232,12 @@ export function CompanyDetails({ company, licenses }: CompanyDetailsProps) {
                         {license.agency}
                       </div>
                     </TableCell>
+
                     <TableCell className="hidden md:table-cell">{license.agency}</TableCell>
                     <TableCell className="hidden lg:table-cell">
                       {new Date(license.issuedAt).toLocaleDateString("pt-BR")}
                     </TableCell>
+                    
                     <TableCell>
                       <div>{new Date(license.expiresAt).toLocaleDateString("pt-BR")}</div>
                       <div className="lg:hidden text-xs text-muted-foreground mt-1">
