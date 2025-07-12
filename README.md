@@ -2,7 +2,8 @@
 
 Sistema de Gestão Ambiental desenvolvido para gerenciar empresas e suas licenças ambientais. Aplicação construída com as mais modernas tecnologias do ecossistema React/Next.js, oferecendo uma experiência fluida e responsiva em todos os dispositivos.
 
-Observação: Não inclui sistema de login porque não foi solicitado no documento de instruções, mas em uma aplicação real, claro que seria necessário. Poderia ser feito usando SSO também para ficar mais simples o acesso.
+* Para facilitar os testes e avaliações por parte da Ambisis, fiz deploy no Vercel do projeto: https://ambisis-crud.vercel.app/
+* Mais abaixo também deixei intruções para rodar o projeto no localhost.
 
 ## 🚀 Tecnologias e Bibliotecas
 
