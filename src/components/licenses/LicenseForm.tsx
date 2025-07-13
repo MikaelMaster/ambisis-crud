@@ -38,6 +38,8 @@ export function LicenseForm({ license, companyId, mode }: LicenseFormProps) {
 
   const form = useForm<FormData>({
     resolver: zodResolver(licenseSchema),
+    mode: "onBlur",
+    reValidateMode: "onBlur",
     defaultValues: {
       companyId: companyId,
       number: license?.number || "",
@@ -112,7 +114,14 @@ export function LicenseForm({ license, companyId, mode }: LicenseFormProps) {
                     <FormItem>
                       <FormLabel>Número da Licença</FormLabel>
                       <FormControl>
-                        <Input placeholder="Número da licença" {...field} />
+                        <Input 
+                          placeholder="Número da licença" 
+                          {...field}
+                          onBlur={(e) => {
+                            field.onBlur()
+                            form.trigger("number")
+                          }}
+                        />
                       </FormControl>
                       <FormMessage />
                     </FormItem>
@@ -126,7 +135,14 @@ export function LicenseForm({ license, companyId, mode }: LicenseFormProps) {
                     <FormItem>
                       <FormLabel>Órgão Emissor</FormLabel>
                       <FormControl>
-                        <Input placeholder="Órgão emissor" {...field} />
+                        <Input 
+                          placeholder="Órgão emissor" 
+                          {...field}
+                          onBlur={(e) => {
+                            field.onBlur()
+                            form.trigger("agency")
+                          }}
+                        />
                       </FormControl>
                       <FormMessage />
                     </FormItem>
@@ -146,6 +162,7 @@ export function LicenseForm({ license, companyId, mode }: LicenseFormProps) {
                           date={field.value}
                           onDateChange={(date: Date | undefined) => {
                             field.onChange(date)
+                            form.trigger("issuedAt")
                           }}
                           placeholder="Selecione a data de emissão"
                           fromYear={new Date().getFullYear() - 50}
@@ -168,6 +185,7 @@ export function LicenseForm({ license, companyId, mode }: LicenseFormProps) {
                           date={field.value}
                           onDateChange={(date: Date | undefined) => {
                             field.onChange(date)
+                            form.trigger("expiresAt")
                           }}
                           placeholder="Selecione a data de vencimento"
                           fromYear={new Date().getFullYear()}

@@ -60,6 +60,8 @@ export function CompanyForm({ company, mode }: CompanyFormProps) {
 
   const form = useForm<FormData>({
     resolver: zodResolver(companySchema),
+    mode: "onBlur",
+    reValidateMode: "onBlur",
     defaultValues: {
       name: company?.name || "",
       cnpj: company?.cnpj || "",
@@ -197,7 +199,14 @@ export function CompanyForm({ company, mode }: CompanyFormProps) {
                   <FormItem>
                     <FormLabel>Razão Social</FormLabel>
                     <FormControl>
-                      <Input placeholder="Ex.: Ambisis Tecnologia LTDA" {...field} />
+                      <Input 
+                        placeholder="Ex.: Ambisis Tecnologia LTDA" 
+                        {...field}
+                        onBlur={(e) => {
+                          field.onBlur()
+                          form.trigger("name")
+                        }}
+                      />
                     </FormControl>
                     <FormMessage />
                   </FormItem>
@@ -217,6 +226,10 @@ export function CompanyForm({ company, mode }: CompanyFormProps) {
                         onChange={(e) => {
                           const formatted = formatCNPJ(e.target.value)
                           field.onChange(formatted)
+                        }}
+                        onBlur={(e) => {
+                          field.onBlur()
+                          form.trigger("cnpj")
                         }}
                         maxLength={18}
                       />
@@ -249,6 +262,10 @@ export function CompanyForm({ company, mode }: CompanyFormProps) {
                                     fetchCepData(formatted)
                                   }
                                 }}
+                                onBlur={(e) => {
+                                  field.onBlur()
+                                  form.trigger("cep")
+                                }}
                                 maxLength={9}
                                 disabled={isLoadingCep}
                               />
@@ -268,7 +285,14 @@ export function CompanyForm({ company, mode }: CompanyFormProps) {
                       render={({ field }) => (
                         <FormItem>
                           <FormLabel>Estado</FormLabel>
-                          <Select onValueChange={field.onChange} value={field.value} disabled={isLoadingCep}>
+                          <Select 
+                            onValueChange={(value) => {
+                              field.onChange(value)
+                              form.trigger("state")
+                            }} 
+                            value={field.value} 
+                            disabled={isLoadingCep}
+                          >
                             <FormControl>
                               <SelectTrigger>
                                 <SelectValue placeholder="Selecione o estado" />
@@ -297,6 +321,10 @@ export function CompanyForm({ company, mode }: CompanyFormProps) {
                             <Input
                               placeholder="Ex.: Blumenau"
                               {...field}
+                              onBlur={(e) => {
+                                field.onBlur()
+                                form.trigger("city")
+                              }}
                               disabled={isLoadingCep}
                             />
                           </FormControl>
@@ -315,6 +343,10 @@ export function CompanyForm({ company, mode }: CompanyFormProps) {
                             <Input
                               placeholder="Ex.: Centro"
                               {...field}
+                              onBlur={(e) => {
+                                field.onBlur()
+                                form.trigger("district")
+                              }}
                               disabled={isLoadingCep}
                             />
                           </FormControl>
@@ -335,6 +367,10 @@ export function CompanyForm({ company, mode }: CompanyFormProps) {
                             <Input
                               placeholder="Ex.: XV de Novembro"
                               {...field}
+                              onBlur={(e) => {
+                                field.onBlur()
+                                form.trigger("street")
+                              }}
                               disabled={isLoadingCep}
                             />
                           </FormControl>
@@ -353,6 +389,10 @@ export function CompanyForm({ company, mode }: CompanyFormProps) {
                             <Input
                               placeholder="123"
                               {...field}
+                              onBlur={(e) => {
+                                field.onBlur()
+                                form.trigger("number")
+                              }}
                               disabled={isLoadingCep}
                             />
                           </FormControl>
@@ -372,6 +412,10 @@ export function CompanyForm({ company, mode }: CompanyFormProps) {
                               placeholder="Ex.: Sala 101, Bloco B"
                               {...field}
                               value={field.value ?? ""}
+                              onBlur={(e) => {
+                                field.onBlur()
+                                form.trigger("complement")
+                              }}
                               disabled={isLoadingCep}
                             />
                           </FormControl>

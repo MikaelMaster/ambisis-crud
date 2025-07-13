@@ -58,7 +58,7 @@ const validateCNPJ = (cnpj: string): boolean => {
  * - `cnpj`: Brazilian CNPJ. Required, exactly 18 characters, must match format `XX.XXX.XXX/XXXX-XX` and pass custom validation.
  * - `cep`: Brazilian postal code (CEP). Required, exactly 9 characters, must match format `XXXXX-XXX`.
  * - `street`: Street name. Required, 3-100 characters.
- * - `number`: Street number. Required, 1-10 characters.
+ * - `number`: Street number. Required, 1-10 characters. Must be numeric, no letters allowed.
  * - `city`: City name. Required, 3-50 characters.
  * - `state`: Brazilian state. Must be one of the values in `BrazilState`.
  * - `district`: District/Bairro. Required, 3-50 characters.
@@ -80,9 +80,11 @@ export const companySchema = z.object({
     street: z.string('O nome da rua é obrigatório.')
         .min(3, 'A rua deve ter pelo menos 3 caracteres.')
         .max(100, 'A rua não deve exceder 100 caracteres.'),
-    number: z.string('O número é obrigatório.')
-        .min(1, 'O número é obrigatório.')
-        .max(10, 'O número não deve exceder 10 caracteres.'),
+    number: z
+        .string('O número é obrigatório.')
+        .min(1, 'O número deve ter pelo menos 1 caractere.')
+        .max(10, 'O número não deve exceder 10 caracteres.')
+        .regex(/^\d+$/, 'O número não deve conter letras. Use o Complemento se necessário.'),
     city: z.string('O nome da cidade é obrigatório.')
         .min(3, 'A cidade deve ter pelo menos 3 caracteres.')
         .max(50, 'A cidade não deve exceder 50 caracteres.'),
