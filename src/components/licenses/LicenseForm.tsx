@@ -117,7 +117,7 @@ export function LicenseForm({ license, companyId, mode }: LicenseFormProps) {
                         <Input 
                           placeholder="Número da licença" 
                           {...field}
-                          onBlur={(e) => {
+                          onBlur={() => {
                             field.onBlur()
                             form.trigger("number")
                           }}
@@ -138,7 +138,7 @@ export function LicenseForm({ license, companyId, mode }: LicenseFormProps) {
                         <Input 
                           placeholder="Órgão emissor" 
                           {...field}
-                          onBlur={(e) => {
+                          onBlur={() => {
                             field.onBlur()
                             form.trigger("agency")
                           }}

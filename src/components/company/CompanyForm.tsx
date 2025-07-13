@@ -202,7 +202,7 @@ export function CompanyForm({ company, mode }: CompanyFormProps) {
                       <Input 
                         placeholder="Ex.: Ambisis Tecnologia LTDA" 
                         {...field}
-                        onBlur={(e) => {
+                        onBlur={() => {
                           field.onBlur()
                           form.trigger("name")
                         }}
@@ -227,7 +227,7 @@ export function CompanyForm({ company, mode }: CompanyFormProps) {
                           const formatted = formatCNPJ(e.target.value)
                           field.onChange(formatted)
                         }}
-                        onBlur={(e) => {
+                        onBlur={() => {
                           field.onBlur()
                           form.trigger("cnpj")
                         }}
@@ -262,7 +262,7 @@ export function CompanyForm({ company, mode }: CompanyFormProps) {
                                     fetchCepData(formatted)
                                   }
                                 }}
-                                onBlur={(e) => {
+                                onBlur={() => {
                                   field.onBlur()
                                   form.trigger("cep")
                                 }}
@@ -321,7 +321,7 @@ export function CompanyForm({ company, mode }: CompanyFormProps) {
                             <Input
                               placeholder="Ex.: Blumenau"
                               {...field}
-                              onBlur={(e) => {
+                              onBlur={() => {
                                 field.onBlur()
                                 form.trigger("city")
                               }}
@@ -343,7 +343,7 @@ export function CompanyForm({ company, mode }: CompanyFormProps) {
                             <Input
                               placeholder="Ex.: Centro"
                               {...field}
-                              onBlur={(e) => {
+                              onBlur={() => {
                                 field.onBlur()
                                 form.trigger("district")
                               }}
@@ -367,7 +367,7 @@ export function CompanyForm({ company, mode }: CompanyFormProps) {
                             <Input
                               placeholder="Ex.: XV de Novembro"
                               {...field}
-                              onBlur={(e) => {
+                              onBlur={() => {
                                 field.onBlur()
                                 form.trigger("street")
                               }}
@@ -389,7 +389,7 @@ export function CompanyForm({ company, mode }: CompanyFormProps) {
                             <Input
                               placeholder="123"
                               {...field}
-                              onBlur={(e) => {
+                              onBlur={() => {
                                 field.onBlur()
                                 form.trigger("number")
                               }}
@@ -412,7 +412,7 @@ export function CompanyForm({ company, mode }: CompanyFormProps) {
                               placeholder="Ex.: Sala 101, Bloco B"
                               {...field}
                               value={field.value ?? ""}
-                              onBlur={(e) => {
+                              onBlur={() => {
                                 field.onBlur()
                                 form.trigger("complement")
                               }}
