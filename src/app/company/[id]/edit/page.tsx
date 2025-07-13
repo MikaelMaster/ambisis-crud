@@ -1,9 +1,9 @@
 import { Metadata } from "next"
 import { CompanyForm } from "@/components/company/CompanyForm"
-import { Company } from "@/types"
 import { notFound } from "next/navigation"
 import { api } from "@/services/api"
 import { HttpStatusCode } from "axios"
+import { Company } from "@/types/Company"
 
 export const metadata: Metadata = {
     title: "Editar Empresa"

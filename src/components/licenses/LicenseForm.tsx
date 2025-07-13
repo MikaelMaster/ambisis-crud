@@ -15,7 +15,6 @@ import {
 } from "@/components/ui/form"
 import { Input } from "@/components/ui/input"
 import { licenseSchema } from "@/lib/schemas"
-import { License } from "@/types"
 import { useRouter } from "next/navigation"
 import { useState } from "react"
 import { ArrowLeft, Loader2 } from "lucide-react"
@@ -23,6 +22,7 @@ import Link from "next/link"
 import { toast } from "sonner"
 import { createLicense, updateLicense } from "@/app/actions/license"
 import { DatePicker } from "@/components/ui/date-picker"
+import { License } from "@/types/License"
 
 type FormData = z.infer<typeof licenseSchema>
 

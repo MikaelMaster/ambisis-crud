@@ -1,9 +1,9 @@
 import { Metadata } from "next"
 import { LicenseForm } from "@/components/licenses/LicenseForm"
-import { License } from "@/types"
 import { notFound } from "next/navigation"
 import { api } from "@/services/api"
 import { HttpStatusCode } from "axios"
+import { License } from "@/types/License"
 
 export const metadata: Metadata = {
     title: "Editar Licença Ambiental"

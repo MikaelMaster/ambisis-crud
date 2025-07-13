@@ -5,7 +5,9 @@ import { db } from "@/db"
 import { companies } from "@/db/schema/companies"
 import { companySchema } from "@/lib/schemas"
 import { eq, and, ne } from "drizzle-orm"
-import { ZodError } from "zod"
+import z, { ZodError } from "zod"
+
+type FormData = z.infer<typeof companySchema>
 
 /**
  * Creates a new company record in the database using the provided form data.
@@ -16,25 +18,12 @@ import { ZodError } from "zod"
  * - Inserts the new company into the database within a transaction.
  * - Revalidates relevant cache paths after successful creation.
  *
- * @param formData - The `FormData` object containing company information.
+ * @param data - The form data containing company information.
  * @returns An object indicating success or failure, with the newly created company data on success,
  *          or error details on failure.
  */
-export async function createCompany(formData: FormData) {
+export async function createCompany(data: FormData) {
   try {
-    // Extract data from FormData
-    const data = {
-      name: formData.get("name") as string,
-      cnpj: formData.get("cnpj") as string,
-      cep: formData.get("cep") as string,
-      street: formData.get("street") as string,
-      number: formData.get("number") as string,
-      city: formData.get("city") as string,
-      state: formData.get("state") as string,
-      district: formData.get("district") as string,
-      complement: formData.get("complement") as string || null
-    }
-
     // Validate data
     const validatedData = companySchema.parse(data)
 
@@ -99,24 +88,11 @@ export async function createCompany(formData: FormData) {
  * - Revalidates relevant cache paths.
  *
  * @param id - The ID of the company to update.
- * @param formData - The form data containing updated company fields.
+ * @param data - The form data containing updated company fields.
  * @returns An object indicating success or failure, with the updated company data or error details.
  */
-export async function updateCompany(id: number, formData: FormData) {
+export async function updateCompany(id: number, data: FormData) {
   try {
-    // Extract data from FormData
-    const data = {
-      name: formData.get("name") as string,
-      cnpj: formData.get("cnpj") as string,
-      cep: formData.get("cep") as string,
-      street: formData.get("street") as string,
-      number: formData.get("number") as string,
-      city: formData.get("city") as string,
-      state: formData.get("state") as string,
-      district: formData.get("district") as string,
-      complement: formData.get("complement") as string || null,
-    }
-
     // Validate data
     const validatedData = companySchema.parse(data)
 

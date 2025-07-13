@@ -1,6 +1,5 @@
 "use client"
 
-import { Company, License } from "@/types"
 import { Button } from "@/components/ui/button"
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card"
 import {
@@ -13,7 +12,6 @@ import {
 } from "@/components/ui/table"
 import {
   AlertDialog,
-  AlertDialogAction,
   AlertDialogCancel,
   AlertDialogContent,
   AlertDialogDescription,
@@ -28,6 +26,8 @@ import { useRouter } from "next/navigation"
 import { useState } from "react"
 import { toast } from "sonner"
 import { deleteCompany } from "@/app/actions/company"
+import { Company } from "@/types/Company"
+import { License } from "@/types/License"
 
 interface CompanyDetailsProps {
   company: Company
@@ -37,6 +37,7 @@ interface CompanyDetailsProps {
 export function CompanyDetails({ company, licenses }: CompanyDetailsProps) {
   const router = useRouter()
   const [isDeleting, setIsDeleting] = useState(false)
+  const [isAlertOpen, setIsAlertOpen] = useState(false)
 
   const handleDelete = async () => {
     setIsDeleting(true)
@@ -86,7 +87,7 @@ export function CompanyDetails({ company, licenses }: CompanyDetailsProps) {
             </Link>
           </Button>
 
-          <AlertDialog>
+          <AlertDialog open={isAlertOpen} onOpenChange={setIsAlertOpen}>
             <AlertDialogTrigger asChild>
               <Button variant="destructive" className="cursor-pointer w-full sm:w-auto" disabled={isDeleting}>
                 {isDeleting ? <Loader2 size={16} className="animate-spin" /> : <Trash2 size={16} />}
@@ -103,14 +104,16 @@ export function CompanyDetails({ company, licenses }: CompanyDetailsProps) {
               </AlertDialogHeader>
 
               <AlertDialogFooter>
-                <AlertDialogCancel className="cursor-pointer">Cancelar</AlertDialogCancel>
-                <AlertDialogAction
+                <AlertDialogCancel className="cursor-pointer" disabled={isDeleting}>Cancelar</AlertDialogCancel>
+                <Button
                   onClick={handleDelete}
-                  className="bg-destructive text-white hover:bg-destructive/90 cursor-pointer"
+                  variant="destructive"
+                  disabled={isDeleting}
+                  className="text-white cursor-pointer"
                 >
                   {isDeleting ? <Loader2 size={18} className="animate-spin" /> : <Trash2 size={18} />}
                   <span>Excluir</span>
-                </AlertDialogAction>
+                </Button>
               </AlertDialogFooter>
             </AlertDialogContent>
           </AlertDialog>
@@ -171,7 +174,7 @@ export function CompanyDetails({ company, licenses }: CompanyDetailsProps) {
             </div>
             <div className="sm:col-span-2 lg:col-span-2">
               <p className="text-sm font-medium text-muted-foreground">Complemento</p>
-              <p className="text-base sm:text-lg break-words">{company.complement ?? "N/A"}</p>
+              <p className="text-base sm:text-lg break-words">{(company.complement === "" || !company.complement) ? "N/A" : company.complement}</p>
             </div>
           </div>
         </CardContent>
@@ -237,7 +240,7 @@ export function CompanyDetails({ company, licenses }: CompanyDetailsProps) {
                     <TableCell className="hidden lg:table-cell">
                       {new Date(license.issuedAt).toLocaleDateString("pt-BR")}
                     </TableCell>
-                    
+
                     <TableCell>
                       <div>{new Date(license.expiresAt).toLocaleDateString("pt-BR")}</div>
                       <div className="lg:hidden text-xs text-muted-foreground mt-1">

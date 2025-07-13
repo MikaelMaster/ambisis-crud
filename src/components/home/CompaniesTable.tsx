@@ -1,6 +1,5 @@
 "use client"
 
-import { Company } from "@/types"
 import { Button } from "@/components/ui/button"
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card"
 import {
@@ -11,6 +10,7 @@ import {
   TableHeader,
   TableRow
 } from "@/components/ui/table"
+import { Company } from "@/types/Company"
 import { PlusCircle } from "lucide-react"
 import Link from "next/link"
 import { useRouter } from "next/navigation"

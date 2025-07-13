@@ -1,10 +1,10 @@
 "use server"
 
 import { api } from "@/services/api"
-import { Company } from "@/types"
 import { CompaniesTable } from "./CompaniesTable"
 import { HttpStatusCode } from "axios"
 import { unstable_noStore } from "next/cache"
+import { Company } from "@/types/Company"
 
 async function getCompanies(): Promise<Company[]> {
     // Ensure this function is not cached.

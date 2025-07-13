@@ -1,9 +1,10 @@
 import { Metadata } from "next"
 import { CompanyDetails } from "@/components/company/CompanyDetails"
-import { Company, License } from "@/types"
 import { notFound } from "next/navigation"
 import { api } from "@/services/api"
 import { HttpStatusCode } from "axios"
+import { Company } from "@/types/Company"
+import { License } from "@/types/License"
 
 export async function generateMetadata({ params }: { params: Promise<{ id: string }> }): Promise<Metadata> {
     const resolvedParams = await params

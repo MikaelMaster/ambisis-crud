@@ -23,7 +23,6 @@ import {
 } from "@/components/ui/select"
 import { companySchema } from "@/lib/schemas"
 import { BrazilState } from "@/enums/BrazilState"
-import { Company } from "@/types"
 import { useRouter } from "next/navigation"
 import { useState } from "react"
 import { ArrowLeft, Loader2 } from "lucide-react"
@@ -31,6 +30,7 @@ import Link from "next/link"
 import axios from "axios"
 import { toast } from "sonner"
 import { createCompany, updateCompany } from "@/app/actions/company"
+import { Company } from "@/types/Company"
 
 type FormData = z.infer<typeof companySchema>
 
@@ -69,7 +69,7 @@ export function CompanyForm({ company, mode }: CompanyFormProps) {
       city: company?.city || "",
       state: company?.state || BrazilState.SC,
       district: company?.district || "",
-      complement: company?.complement || ""
+      complement: company?.complement || null
     }
   })
 
@@ -136,17 +136,11 @@ export function CompanyForm({ company, mode }: CompanyFormProps) {
   const onSubmit = async (data: FormData) => {
     setIsSubmitting(true)
     try {
-      // Create FormData object for server action
-      const formData = new FormData()
-      Object.entries(data).forEach(([key, value]) => {
-        formData.append(key, value?.toString() || "")
-      })
-
       let result
       if (mode === "create") {
-        result = await createCompany(formData)
+        result = await createCompany(data)
       } else {
-        result = await updateCompany(company!.id, formData)
+        result = await updateCompany(company!.id, data)
       }
 
       if (!result.success) {

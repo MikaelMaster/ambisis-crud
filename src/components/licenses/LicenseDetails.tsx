@@ -1,11 +1,9 @@
 "use client"
 
-import { License, Company } from "@/types"
 import { Button } from "@/components/ui/button"
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card"
 import {
   AlertDialog,
-  AlertDialogAction,
   AlertDialogCancel,
   AlertDialogContent,
   AlertDialogDescription,
@@ -20,6 +18,8 @@ import { useRouter } from "next/navigation"
 import { useMemo, useState } from "react"
 import { toast } from "sonner"
 import { deleteLicense } from "@/app/actions/license"
+import { License } from "@/types/License"
+import { Company } from "@/types/Company"
 
 interface LicenseDetailsProps {
   license: License
@@ -29,6 +29,7 @@ interface LicenseDetailsProps {
 export function LicenseDetails({ license, company }: LicenseDetailsProps) {
   const router = useRouter()
   const [isDeleting, setIsDeleting] = useState(false)
+  const [isAlertOpen, setIsAlertOpen] = useState(false)
 
   const handleDelete = async () => {
     setIsDeleting(true)
@@ -82,7 +83,7 @@ export function LicenseDetails({ license, company }: LicenseDetailsProps) {
             </Link>
           </Button>
 
-          <AlertDialog>
+          <AlertDialog open={isAlertOpen} onOpenChange={setIsAlertOpen}>
             <AlertDialogTrigger asChild>
               <Button variant="destructive" className="cursor-pointer w-full sm:w-auto" disabled={isDeleting}>
                 {isDeleting ? <Loader2 size={16} className="animate-spin" /> : <Trash2 size={16} />}
@@ -99,14 +100,16 @@ export function LicenseDetails({ license, company }: LicenseDetailsProps) {
               </AlertDialogHeader>
 
               <AlertDialogFooter>
-                <AlertDialogCancel className="cursor-pointer">Cancelar</AlertDialogCancel>
-                <AlertDialogAction
+                <AlertDialogCancel className="cursor-pointer" disabled={isDeleting}>Cancelar</AlertDialogCancel>
+                <Button
                   onClick={handleDelete}
-                  className="bg-destructive text-white hover:bg-destructive/90 cursor-pointer"
+                  variant="destructive"
+                  disabled={isDeleting}
+                  className="text-white cursor-pointer"
                 >
                   {isDeleting ? <Loader2 size={18} className="animate-spin" /> : <Trash2 size={18} />}
                   <span>Excluir</span>
-                </AlertDialogAction>
+                </Button>
               </AlertDialogFooter>
             </AlertDialogContent>
           </AlertDialog>
