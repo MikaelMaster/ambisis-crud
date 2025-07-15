@@ -98,9 +98,9 @@ export function CompanyDetails({ company, licenses }: CompanyDetailsProps) {
             onOpenChange={(open) => {
               setIsAlertOpen(open)
               if (open) {
-                router.push("#delete")
+                router.replace("#delete")
               } else {
-                router.push("#")
+                router.replace("#")
               }
             }}
           >

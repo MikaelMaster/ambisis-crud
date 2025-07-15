@@ -15,7 +15,7 @@ import {
 import { ArrowLeft, Edit, Loader2, Trash2 } from "lucide-react"
 import Link from "next/link"
 import { useRouter } from "next/navigation"
-import { useMemo, useState } from "react"
+import { useEffect, useMemo, useState } from "react"
 import { toast } from "sonner"
 import { deleteLicense } from "@/app/actions/license"
 import { License } from "@/types/License"
@@ -56,10 +56,16 @@ export function LicenseDetails({ license, company }: LicenseDetailsProps) {
   const isExpired = useMemo(() => {
     return new Date(license.expiresAt) < new Date()
   }, [license.expiresAt])
-  
+
   const isExpiringSoon = useMemo(() => {
     return new Date(license.expiresAt) <= new Date(Date.now() + 30 * 24 * 60 * 60 * 1000) // 30 days
   }, [license.expiresAt])
+
+  useEffect(() => {
+    if (document.location.hash === "#delete") {
+      setIsAlertOpen(true)
+    }
+  }, [])
 
   return (
     <div className="space-y-4 sm:space-y-6">
@@ -83,7 +89,17 @@ export function LicenseDetails({ license, company }: LicenseDetailsProps) {
             </Link>
           </Button>
 
-          <AlertDialog open={isAlertOpen} onOpenChange={setIsAlertOpen}>
+          <AlertDialog
+            open={isAlertOpen}
+            onOpenChange={(open) => {
+              setIsAlertOpen(open)
+              if (open) {
+                router.replace("#delete")
+              } else {
+                router.replace("#")
+              }
+            }}
+          >
             <AlertDialogTrigger asChild>
               <Button variant="destructive" className="cursor-pointer w-full sm:w-auto" disabled={isDeleting}>
                 {isDeleting ? <Loader2 size={16} className="animate-spin" /> : <Trash2 size={16} />}
@@ -180,7 +196,7 @@ export function LicenseDetails({ license, company }: LicenseDetailsProps) {
                 {company.city}, {company.state}
               </p>
             </div>
-            
+
             <Button variant="outline" asChild className="w-full sm:w-auto">
               <Link href={`/company/${company.id}`}>
                 Ver Empresa
