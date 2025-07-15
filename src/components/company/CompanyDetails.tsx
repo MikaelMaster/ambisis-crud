@@ -23,7 +23,7 @@ import {
 import { ArrowLeft, Edit, Loader2, PlusCircle, Trash2 } from "lucide-react"
 import Link from "next/link"
 import { useRouter } from "next/navigation"
-import { useState } from "react"
+import { useEffect, useState } from "react"
 import { toast } from "sonner"
 import { deleteCompany } from "@/app/actions/company"
 import { Company } from "@/types/Company"
@@ -65,6 +65,12 @@ export function CompanyDetails({ company, licenses }: CompanyDetailsProps) {
     router.push(`/licenses/${licenseId}`)
   }
 
+  useEffect(() => {
+    if (document.location.hash === "#delete") {
+      setIsAlertOpen(true)
+    }
+  }, [])
+
   return (
     <div className="space-y-4 sm:space-y-6">
       <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
@@ -87,7 +93,17 @@ export function CompanyDetails({ company, licenses }: CompanyDetailsProps) {
             </Link>
           </Button>
 
-          <AlertDialog open={isAlertOpen} onOpenChange={setIsAlertOpen}>
+          <AlertDialog
+            open={isAlertOpen}
+            onOpenChange={(open) => {
+              setIsAlertOpen(open)
+              if (open) {
+                router.push("#delete")
+              } else {
+                router.push("#")
+              }
+            }}
+          >
             <AlertDialogTrigger asChild>
               <Button variant="destructive" className="cursor-pointer w-full sm:w-auto" disabled={isDeleting}>
                 {isDeleting ? <Loader2 size={16} className="animate-spin" /> : <Trash2 size={16} />}
