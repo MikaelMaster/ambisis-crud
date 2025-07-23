@@ -53,10 +53,66 @@ interface ViaCepResponse {
   erro?: boolean
 }
 
+interface CnpjaResponse {
+  updated: string
+  taxId: string
+  alias: string
+  founded: string
+  head: boolean
+  company: {
+    id: number
+    name: string
+    equity: number
+    nature: {
+      id: number
+      text: string
+    }
+    size: {
+      id: number
+      acronym: string
+      text: string
+    }
+  }
+  statusDate: string
+  status: {
+    id: number
+    text: string
+  }
+  address: {
+    municipality: number
+    street: string
+    number: string
+    district: string
+    city: string
+    state: string
+    details: string | null
+    zip: string
+    country: {
+      id: number
+      name: string
+    }
+  }
+  mainActivity: {
+    id: number
+    text: string
+  }
+  phones: Array<{
+    type: string
+    area: string
+    number: string
+  }>
+  emails: Array<{
+    ownership: string
+    address: string
+    domain: string
+  }>
+}
+
 export function CompanyForm({ company, mode }: CompanyFormProps) {
   const router = useRouter()
   const [isSubmitting, setIsSubmitting] = useState(false)
   const [isLoadingCep, setIsLoadingCep] = useState(false)
+  const [isLoadingCnpj, setIsLoadingCnpj] = useState(false)
 
   const form = useForm<FormData>({
     resolver: zodResolver(companySchema),
@@ -102,7 +158,7 @@ export function CompanyForm({ company, mode }: CompanyFormProps) {
     return `${numbers.slice(0, 2)}.${numbers.slice(2, 5)}.${numbers.slice(5, 8)}/${numbers.slice(8, 12)}-${numbers.slice(12, 14)}`
   }
 
-  const fetchCepData = async (cep: string) => {
+  const fetchCepData = async (cep: string, preserveExisting = false) => {
     const cleanCep = cep.replace(/\D/g, '')
     if (cleanCep.length !== 8) return
 
@@ -112,17 +168,28 @@ export function CompanyForm({ company, mode }: CompanyFormProps) {
       const data: ViaCepResponse = response.data
 
       if (!data.erro) {
-        form.setValue('street', data.logradouro)
-        form.setValue('city', data.localidade)
-        form.setValue('district', data.bairro)
-
-        // Converts the state to the enum value
-        const stateKey = data.uf as keyof typeof BrazilState
-        if (BrazilState[stateKey]) {
-          form.setValue('state', BrazilState[stateKey])
+        // Se preserveExisting for true, só preenche campos vazios
+        if (!preserveExisting || !form.getValues('street')) {
+          form.setValue('street', data.logradouro)
         }
 
-        if (data.complemento) {
+        if (!preserveExisting || !form.getValues('city')) {
+          form.setValue('city', data.localidade)
+        }
+
+        if (!preserveExisting || !form.getValues('district')) {
+          form.setValue('district', data.bairro)
+        }
+
+        // Converts the state to the enum value
+        if (!preserveExisting || !form.getValues('state') || form.getValues('state') === BrazilState.SC) {
+          const stateKey = data.uf as keyof typeof BrazilState
+          if (BrazilState[stateKey]) {
+            form.setValue('state', BrazilState[stateKey])
+          }
+        }
+
+        if (data.complemento && (!preserveExisting || !form.getValues('complement'))) {
           form.setValue('complement', data.complemento)
         }
       }
@@ -132,6 +199,95 @@ export function CompanyForm({ company, mode }: CompanyFormProps) {
       })
     } finally {
       setIsLoadingCep(false)
+    }
+  }
+
+  const fetchCnpjData = async (cnpj: string) => {
+    const cleanCnpj = cnpj.replace(/\D/g, '')
+    if (cleanCnpj.length !== 14) return
+
+    setIsLoadingCnpj(true)
+    try {
+      const response = await axios.get(`https://open.cnpja.com/office/${cleanCnpj}`)
+      const data: CnpjaResponse = response.data
+
+      // Preenche a razão social
+      if (data.company?.name) {
+        form.setValue('name', data.company.name)
+      }
+
+      let shouldFetchCep = false
+      let cepToFetch = ""
+
+      // Preenche os dados de endereço se disponíveis
+      if (data.address) {
+        if (data.address.zip) {
+          const formattedCep = formatCEP(data.address.zip)
+          form.setValue('cep', formattedCep)
+          cepToFetch = formattedCep
+        }
+
+        if (data.address.street) {
+          form.setValue('street', data.address.street)
+        }
+
+        if (data.address.number) {
+          form.setValue('number', data.address.number)
+        }
+
+        if (data.address.city) {
+          form.setValue('city', data.address.city)
+        }
+
+        if (data.address.district) {
+          form.setValue('district', data.address.district)
+        }
+
+        if (data.address.details) {
+          form.setValue('complement', data.address.details)
+        }
+
+        // Converte o estado para o enum value
+        if (data.address.state) {
+          const stateKey = data.address.state as keyof typeof BrazilState
+          if (BrazilState[stateKey]) {
+            form.setValue('state', BrazilState[stateKey])
+          }
+        }
+
+        // Verifica se há dados faltantes e se temos CEP para buscar no ViaCEP
+        if (cepToFetch && (!data.address.street || !data.address.city || !data.address.district || !data.address.state)) {
+          shouldFetchCep = true
+        }
+
+        // Se há dados faltantes e temos CEP, busca no ViaCEP
+        if (shouldFetchCep) {
+          setTimeout(() => {
+            fetchCepData(cepToFetch, true) // true para preservar dados existentes
+          }, 100) // Pequeno delay para não conflitar com o preenchimento atual
+        }
+      }
+
+      const message = shouldFetchCep
+        ? `Dados da empresa "${data.company?.name || 'empresa'}" foram carregados. Buscando dados adicionais do endereço...`
+        : `Dados da empresa "${data.company?.name || 'empresa'}" foram carregados com sucesso.`
+
+      toast.success("Dados da empresa carregados", {
+        description: message
+      })
+    } catch (error) {
+      // Se o erro for 429 (rate limit), mostra mensagem específica
+      if (axios.isAxiosError(error) && error.response?.status === 429) {
+        toast.error("Limite de consultas excedido", {
+          description: "Aguarde um momento antes de fazer uma nova consulta de CNPJ."
+        })
+      } else {
+        toast.error("Erro ao buscar CNPJ", {
+          description: "Não foi possível buscar os dados do CNPJ. Verifique se o CNPJ está correto."
+        })
+      }
+    } finally {
+      setIsLoadingCnpj(false)
     }
   }
 
@@ -194,19 +350,33 @@ export function CompanyForm({ company, mode }: CompanyFormProps) {
             <form onSubmit={form.handleSubmit(onSubmit)} className="space-y-4">
               <FormField
                 control={form.control}
-                name="name"
+                name="cnpj"
                 render={({ field }) => (
                   <FormItem>
-                    <FormLabel>Razão Social</FormLabel>
+                    <FormLabel>CNPJ</FormLabel>
                     <FormControl>
-                      <Input 
-                        placeholder="Ex.: Ambisis Tecnologia LTDA" 
-                        {...field}
-                        onBlur={() => {
-                          field.onBlur()
-                          form.trigger("name")
-                        }}
-                      />
+                      <div className="relative">
+                        <Input
+                          placeholder="00.000.000/0000-00"
+                          {...field}
+                          onChange={(e) => {
+                            const formatted = formatCNPJ(e.target.value)
+                            field.onChange(formatted)
+                            if (formatted.replace(/\D/g, '').length === 14) {
+                              fetchCnpjData(formatted)
+                            }
+                          }}
+                          onBlur={() => {
+                            field.onBlur()
+                            form.trigger("cnpj")
+                          }}
+                          maxLength={18}
+                          disabled={isLoadingCnpj}
+                        />
+                        {isLoadingCnpj && (
+                          <Loader2 className="absolute right-3 top-3 h-4 w-4 animate-spin" />
+                        )}
+                      </div>
                     </FormControl>
                     <FormMessage />
                   </FormItem>
@@ -215,23 +385,19 @@ export function CompanyForm({ company, mode }: CompanyFormProps) {
 
               <FormField
                 control={form.control}
-                name="cnpj"
+                name="name"
                 render={({ field }) => (
                   <FormItem>
-                    <FormLabel>CNPJ</FormLabel>
+                    <FormLabel>Razão Social</FormLabel>
                     <FormControl>
                       <Input
-                        placeholder="00.000.000/0000-00"
+                        placeholder="Ex.: Ambisis Tecnologia LTDA"
                         {...field}
-                        onChange={(e) => {
-                          const formatted = formatCNPJ(e.target.value)
-                          field.onChange(formatted)
-                        }}
                         onBlur={() => {
                           field.onBlur()
-                          form.trigger("cnpj")
+                          form.trigger("name")
                         }}
-                        maxLength={18}
+                        disabled={isLoadingCnpj}
                       />
                     </FormControl>
                     <FormMessage />
@@ -267,9 +433,9 @@ export function CompanyForm({ company, mode }: CompanyFormProps) {
                                   form.trigger("cep")
                                 }}
                                 maxLength={9}
-                                disabled={isLoadingCep}
+                                disabled={isLoadingCep || isLoadingCnpj}
                               />
-                              {isLoadingCep && (
+                              {(isLoadingCep || isLoadingCnpj) && (
                                 <Loader2 className="absolute right-3 top-3 h-4 w-4 animate-spin" />
                               )}
                             </div>
@@ -285,13 +451,13 @@ export function CompanyForm({ company, mode }: CompanyFormProps) {
                       render={({ field }) => (
                         <FormItem>
                           <FormLabel>Estado</FormLabel>
-                          <Select 
+                          <Select
                             onValueChange={(value) => {
                               field.onChange(value)
                               form.trigger("state")
-                            }} 
-                            value={field.value} 
-                            disabled={isLoadingCep}
+                            }}
+                            value={field.value}
+                            disabled={isLoadingCep || isLoadingCnpj}
                           >
                             <FormControl>
                               <SelectTrigger>
@@ -325,7 +491,7 @@ export function CompanyForm({ company, mode }: CompanyFormProps) {
                                 field.onBlur()
                                 form.trigger("city")
                               }}
-                              disabled={isLoadingCep}
+                              disabled={isLoadingCep || isLoadingCnpj}
                             />
                           </FormControl>
                           <FormMessage />
@@ -347,7 +513,7 @@ export function CompanyForm({ company, mode }: CompanyFormProps) {
                                 field.onBlur()
                                 form.trigger("district")
                               }}
-                              disabled={isLoadingCep}
+                              disabled={isLoadingCep || isLoadingCnpj}
                             />
                           </FormControl>
                           <FormMessage />
@@ -371,7 +537,7 @@ export function CompanyForm({ company, mode }: CompanyFormProps) {
                                 field.onBlur()
                                 form.trigger("street")
                               }}
-                              disabled={isLoadingCep}
+                              disabled={isLoadingCep || isLoadingCnpj}
                             />
                           </FormControl>
                           <FormMessage />
@@ -393,7 +559,7 @@ export function CompanyForm({ company, mode }: CompanyFormProps) {
                                 field.onBlur()
                                 form.trigger("number")
                               }}
-                              disabled={isLoadingCep}
+                              disabled={isLoadingCep || isLoadingCnpj}
                             />
                           </FormControl>
                           <FormMessage />
@@ -416,7 +582,7 @@ export function CompanyForm({ company, mode }: CompanyFormProps) {
                                 field.onBlur()
                                 form.trigger("complement")
                               }}
-                              disabled={isLoadingCep}
+                              disabled={isLoadingCep || isLoadingCnpj}
                             />
                           </FormControl>
                           <FormMessage />
@@ -431,7 +597,7 @@ export function CompanyForm({ company, mode }: CompanyFormProps) {
                 <Button type="button" variant="outline" asChild className="w-full sm:w-auto">
                   <Link href={company ? `/company/${company.id}` : "/"}>Cancelar</Link>
                 </Button>
-                
+
                 <Button type="submit" className="w-full sm:w-20 cursor-pointer" disabled={isSubmitting}>
                   {isSubmitting ? <Loader2 size={18} className="animate-spin" /> : mode === "create" ? "Criar" : "Editar"}
                 </Button>
